@@ -1,0 +1,71 @@
+---
+// /services/ hub. On the WordPress site this URL was an empty page; the rebuild lists the six services
+// (texts taken from each service page) so the breadcrumb link "Services" leads somewhere useful.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import CtaSection from '../components/sections/CtaSection.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import { servicePages } from '../data/service-pages';
+import heroBg from '../assets/images/photos/electrical-engineering-background.webp';
+import controlPanel from '../assets/images/photos/electrical-control-panel.webp';
+
+const items: { slug: string; icon: IconName }[] = [
+  { slug: 'electrical-engineering', icon: 'svc-electrical' },
+  { slug: 'plc-hmi-programming', icon: 'svc-plc' },
+  { slug: 'troubleshooting-support', icon: 'svc-support' },
+  { slug: 'cad-services', icon: 'svc-cad' },
+  { slug: 'preventative-maintenance-services', icon: 'svc-maintenance' },
+  { slug: 'plc-and-hmi-data-collection-services', icon: 'svc-data' },
+];
+const firstParagraph = (html: string) => html.match(/<p>(.*?)<\/p>/)?.[1]?.replace(/<[^>]+>/g, '') ?? '';
+const cards = items.map(({ slug, icon }) => {
+  const p = servicePages[slug];
+  return { icon, title: p.title, path: p.path, text: firstParagraph(p.intro.content) };
+});
+---
+<BaseLayout
+  title="Services – Twilight Automation"
+  description="Discover Twilight Automation’s comprehensive services, from process automation to custom solutions, designed to enhance efficiency and drive innovation for your business."
+>
+  <PageHeader title="Services" subtitle="Industrial Automation & Electrical Engineering Services" image={heroBg} crumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]} />
+
+  <section class="section section--light">
+    <div class="container">
+      <h2 class="services__title">What We Do</h2>
+      <div class="services__grid">
+        {cards.map((c) => (
+          <article class="svc-card">
+            <div class="svc-card__icon"><Icon name={c.icon} size={34} /></div>
+            <h3 class="svc-card__title"><a href={c.path}>{c.title}</a></h3>
+            <p class="svc-card__text">{c.text}</p>
+            <a class="btn btn--primary svc-card__more" href={c.path} aria-hidden="true" tabindex="-1">Learn More</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaSection image={controlPanel} eyebrow="Schedule an Appointment Today!" title="Power Up With Twilight Automation" />
+</BaseLayout>
+
+<style>
+  .services__title { margin-bottom: 40px; }
+  .services__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .svc-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 30px;
+    background: var(--color-white);
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .svc-card__icon { display: flex; margin-bottom: 20px; padding: 16px; border: 3px solid var(--color-primary); border-radius: 4px; color: var(--color-ink); }
+  .svc-card__title { margin-bottom: 10px; font-size: 24px; }
+  .svc-card__title a { color: var(--color-heading); text-decoration: none; }
+  .svc-card__title a:hover { text-decoration: underline; text-decoration-color: var(--color-primary); }
+  .svc-card__text { margin: 0 0 20px; }
+  .svc-card__more { margin-top: auto; }
+  @media (max-width: 1023px) { .services__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 767px) { .services__grid { grid-template-columns: 1fr; } }
+</style>

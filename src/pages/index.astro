@@ -1,0 +1,402 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Form from '../components/ui/Form.astro';
+import Icon from '../components/ui/Icon.astro';
+import IconBox from '../components/ui/IconBox.astro';
+import RatingBadge from '../components/ui/RatingBadge.astro';
+import FeatureRow from '../components/sections/FeatureRow.astro';
+import ClientLogos from '../components/sections/ClientLogos.astro';
+import CtaSection from '../components/sections/CtaSection.astro';
+import Faq from '../components/sections/Faq.astro';
+import PostCard from '../components/cards/PostCard.astro';
+import { quoteForm } from '../data/forms';
+import { business } from '../data/site';
+import { homeFaqsLeft, homeFaqsRight } from '../data/faqs';
+import { faqSchema } from '../lib/schema';
+import { getPosts } from '../lib/content';
+
+import heroBg from '../assets/images/photos/troubleshooting.webp';
+import electricalBoard from '../assets/images/photos/electrical-board.webp';
+import plcProgramming from '../assets/images/blog/plc-programming-services_rsz.webp';
+import cadScreen from '../assets/images/photos/cad-services-screen-with-cad-drawing-rsz.webp';
+import troubleshooting from '../assets/images/photos/troubleshooting-and-support-rsz.webp';
+import automationTrends from '../assets/images/blog/2025-automation-trends_rsz.webp';
+import engineeringPanel from '../assets/images/photos/electrical-engineering-panel.webp';
+import customAutomation from '../assets/images/photos/custom-automation-solutions-crp-rz.webp';
+import aboutTitleBg from '../assets/images/photos/about-us-title-bg-rsz.webp';
+import turnKey from '../assets/images/photos/turn-key-solutions-rz.webp';
+import controlPanel from '../assets/images/photos/electrical-control-panel.webp';
+
+const hero = await getImage({ src: heroBg, width: heroBg.width, format: "webp" });
+const recent = (await getPosts()).slice(0, 3);
+
+const tabs = [
+  {
+    id: 'expertise',
+    label: 'Expertise',
+    title: 'Elevate Your Business with Our Expertise',
+    text: 'At Twilight Automation, we transcend the boundaries of conventional engineering, embracing innovation as our driving force and continuous improvement as our journey. Our mission is to illuminate the path to your success, leveraging our expertise to elevate your business to new heights.',
+    image: automationTrends,
+    alt: 'Modern factory with modern robots and automation',
+  },
+  {
+    id: 'innovation',
+    label: 'Innovation',
+    title: 'Innovation as a Driving Force',
+    text: 'Technology evolves at a breakneck pace. Standing still is not an option. We at Twilight Automation understand this. That’s why innovation is at the heart of everything we do. We continuously explore new technologies, methodologies, and industry trends, ensuring that our solutions are not just current but future-forward. Whether it’s integrating the latest advancements in control systems or adopting new approaches in project management, our team is committed to keeping you ahead of the curve.',
+    image: engineeringPanel,
+    alt: 'Worker installing a controller in an electrical panel.',
+  },
+  {
+    id: 'iteration',
+    label: 'Iteration',
+    title: 'Iteration as a Path to Perfection',
+    text: 'We believe that perfection is not a destination but a continuous journey. Our iterative approach to project development means that we are constantly refining our processes, learning from each project, and applying this knowledge to enhance future solutions. This philosophy ensures that the solutions we provide are optimized for efficiency, scalability, and sustainability.',
+    image: customAutomation,
+    alt: 'closeup of electrical panel controllers',
+  },
+  {
+    id: 'design',
+    label: 'Design',
+    title: 'Precision CAD Designs',
+    text: 'Our CAD services are more than just drawing and drafting; they are about bringing precision to every aspect of your project. From the initial concept to the final implementation, our CAD designs serve as the blueprint for success. We ensure that every line, every curve, and every angle is meticulously planned and executed, leaving no room for error.',
+    image: aboutTitleBg,
+    alt: 'Moder Factory Automation Electrical Panel',
+  },
+  {
+    id: 'build',
+    label: 'Build',
+    title: 'Comprehensive PLC/HMI Programming',
+    text: 'In the realm of automation, the right programming can make all the difference. Our PLC/HMI programming services are tailored to meet the unique needs of your operation. We understand the languages of leading brands and platforms, ensuring seamless integration and communication between your systems. Our programming is not just about functionality; it’s about creating a system that is intuitive, user-friendly, and capable of driving your business forward.',
+    image: plcProgramming,
+    alt: 'Worker programming a PLC in a factory',
+  },
+  {
+    id: 'turn-key',
+    label: 'Turn-Key Solutions',
+    title: 'Turn-Key Solutions',
+    text: 'At Twilight Automation, we deliver complete turn-key solutions designed to simplify your automation projects from start to finish. Our expert team handles everything—from initial design and engineering to installation, programming, and system integration—ensuring your facility is up and running with minimal downtime. Let us manage the details, so you can focus on your business.',
+    image: turnKey,
+    alt: 'Machinery in a factory',
+  },
+];
+
+const steps = [
+  { title: 'Request A Service', text: "Call today to get started. We'll be happy to discuss solutions for your project." },
+  { title: 'Discover and Define', text: 'comprehensive consultation to understand your specific needs, challenges, and objectives.' },
+  { title: 'Develop & Implement', text: 'Our team of skilled engineers and technicians get to work. Using state-of-the-art tools and methodologies.' },
+  { title: 'Deliver & Support', text: 'Before final delivery, the solution undergoes rigorous testing and quality assurance checks.' },
+];
+---
+<BaseLayout
+  title="Twilight Automation – Quad Cities Industrial Automation Solutions"
+  description="Electrical engineering, PLC/HMI programming, CAD services and 24/7 troubleshooting for industrial automation across the Quad Cities, from Twilight Automation."
+  schema={[faqSchema([...homeFaqsLeft, ...homeFaqsRight])]}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={hero.src} fetchpriority="high" />
+  </Fragment>
+
+  <!-- Hero -->
+  <section class="hero section section--photo" style={`--bg-image: url("${hero.src}"); --overlay: 0.8`}>
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <h1 class="hero__title">Quad Cities Industrial Automation System solutions</h1>
+          <p class="hero__text">At Twilight Automation, we redefine the essence of Electrical Engineering solutions. Our dedication to merging innovation with precision and expertise creates a unique synergy that is evident in every project we undertake. Our commitment is not just to meet your expectations but to exceed them, ensuring that all of the electrical automation services we provide are a step towards your success.</p>
+        </div>
+        <div class="hero__form-col">
+          <div class="hero__form">
+            <p class="hero__form-title">Get A Quote Today</p>
+            <Form id="quote-form" formName={quoteForm.formName} fields={quoteForm.fields} submitLabel="Request a Quote" compact />
+          </div>
+        </div>
+      </div>
+      <div class="hero__stats">
+        <div class="stat">
+          <p class="stat__number"><span data-counter="100">100</span>%</p>
+          <p class="stat__label">Safety Guaranteed</p>
+        </div>
+        <div class="stat">
+          <p class="stat__number"><span data-counter="100">100</span>%</p>
+          <p class="stat__label">Customer Satisfaction</p>
+        </div>
+        <div class="hero__rating"><RatingBadge /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What We Do -->
+  <section class="section section--light">
+    <div class="container">
+      <h2 class="section-title">What We Do</h2>
+      <FeatureRow image={electricalBoard} alt="Electrical Engineering Automation Panel" title="Electrical Engineering" button={{ label: 'Learn More: Electrical Engineering Services', href: '/services/electrical-engineering/' }}>
+        <p>At Twilight Automation, we specialize in innovative electrical engineering solutions that redefine control panel excellence. Envision a future where your systems are not just current, but pioneering—thanks to our expertly crafted, future-ready designs using state-of-the-art technology. Our skilled professionals transform infrastructure, enhancing it into robust and dependable control panels that not only meet but surpass your expectations. Elevate your business with panels that set new standards for functionality and dependability.</p>
+      </FeatureRow>
+      <FeatureRow reverse shadow image={plcProgramming} alt="Worker programming a PLC in a factory" title="PLC / HMI Programming" button={{ label: 'Learn More: PLC / HMI Services', href: '/services/plc-hmi-programming/' }}>
+        <p>At Twilight Automation, we specialize in PLC and HMI programming, translating the complex languages of leading brands and platforms into coherent system communications. Our expert team tailors and enhances your automation processes, creating a harmonious blend of precision and efficiency. We empower your business with an integrated system that not only understands your needs but also drives you toward your goals with unparalleled clarity and impact.</p>
+      </FeatureRow>
+      <FeatureRow shadow image={cadScreen} alt="CAD drawing on a desk inside a modern factory." title="Expert CAD Services" button={{ label: 'Learn More: CAD Services', href: '/services/cad-services/' }}>
+        <p>Stay ahead in your industry with our advanced CAD technology, designed to increase efficiency and precision. We provide custom solutions that smoothly integrate with your operational workflows, ensuring a seamless transition from concept to execution. Our client-first approach guarantees that we align with your unique project goals, providing you with unparalleled support every step of the way.</p>
+      </FeatureRow>
+      <FeatureRow reverse image={troubleshooting} alt="Troubleshooting and support for electrical automation equipment" title="Troubleshooting & Support" button={{ label: 'Get Expert Help Now', popup: true }}>
+        <p><strong>Available 24/7</strong>, Twilight Automation offers cutting-edge electrical solutions designed specifically for our clients' unique requirements. Our goal is to provide superior service that addresses existing challenges and optimizes system performance. At Twilight Automation, we are committed to delivering thorough troubleshooting and support that not only resolves issues but improves the functionality of your systems. Our dedication to excellence allows you to concentrate on your core activities, while we manage your technical needs. With our expertise, you receive not just a solution but a reliable partner in sustaining the efficiency and dependability of your operations.</p>
+      </FeatureRow>
+    </div>
+  </section>
+
+  <!-- Clients -->
+  <section class="clients-band">
+    <ClientLogos />
+  </section>
+
+  <!-- How We Help (tabs) -->
+  <section class="section section--light">
+    <div class="container">
+      <h2 class="section-title">How We Help</h2>
+      <div class="tabs" data-tabs>
+        <div class="tabs__list" role="tablist" aria-label="How We Help">
+          {tabs.map((t, i) => (
+            <button class="tabs__tab" type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+          ))}
+        </div>
+        {tabs.map((t, i) => (
+          <div class="tabs__panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+            <div class="tabs__copy">
+              <h3 class="tabs__title">{t.title}</h3>
+              <p>{t.text}</p>
+            </div>
+            <div class="tabs__media">
+              <Image src={t.image} alt={t.alt} widths={[400, 600, 900]} sizes="(max-width: 1023px) 90vw, 532px" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section section--gold">
+    <div class="container">
+      <p class="eyebrow">About Twilight Automation</p>
+      <h2 class="about__title">Engineers Crafting Future-Ready Solutions</h2>
+      <div class="about__intro">
+        <div class="about__media">
+          <Image src={controlPanel} alt="Electrical Control Pannel" widths={[440, 880]} sizes="(max-width: 1023px) 90vw, 440px" />
+        </div>
+        <div class="about__copy">
+          <p class="text">At the core of Twilight Automation Services lies a team of seasoned engineers, each bringing a wealth of experience and a passion for technology. Our focus on customer needs is unwavering; we understand that every project is unique, and our approach is always tailored to fit your specific requirements. We harness our years of experience to troubleshoot and engineer solutions that not only meet the most rigorous standards but also set new benchmarks in the industry.</p>
+          <a class="btn btn--ink" href="/contact/" data-popup="quote">Request A Quote</a>
+        </div>
+      </div>
+      <div class="about__boxes">
+        <IconBox icon="price-tags" title="Transparent Pricing">Our transparent pricing that ensures you know exactly what you're paying for—no hidden fees, no surprises.</IconBox>
+        <IconBox icon="clipboard-user" title="Certified Experts">Our certified electrical engineers ensure precise solutions with expertise and dedication to safety.</IconBox>
+        <IconBox icon="hourglass" title="On-Time Service">Expect consistently reliable and timely services that keep you on track and meet your deadlines efficiently.</IconBox>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it Works -->
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">How it Works</p>
+      <div class="works__intro">
+        <div class="works__copy">
+          <h2 class="works__title">Fast &amp; Hassle-Free Electrical Engineering Solutions</h2>
+          <p>At Twilight Automation, we transcend the boundaries of conventional engineering, embracing innovation as our driving force and continuous improvement as our journey. Our mission is to illuminate the path to your success, leveraging our expertise to elevate your business to new heights.</p>
+        </div>
+        <div class="works__card">
+          <div class="works__support">
+            <Icon name="svc-support" size={39} />
+            <div>
+              <p class="works__support-title">24/7 Emergency Support</p>
+              <p class="works__support-text">Fast reliable services, ready to support.</p>
+            </div>
+          </div>
+          <a class="btn btn--dark btn--lg btn--block" href="tel:563-278-7896">{business.telephoneDisplay}</a>
+        </div>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="steps__item">
+            <span class="steps__marker"><span class="steps__number">{i + 1}</span></span>
+            <p class="steps__title">{s.title}</p>
+            <p class="steps__text">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Recent Articles -->
+  <section class="section section--light">
+    <div class="container">
+      <h2 class="recent__title">recent Articles</h2>
+      <div class="recent__grid">
+        {recent.map((post) => <PostCard post={post} variant="compact" />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <CtaSection image={controlPanel} eyebrow="Schedule an Appointment Today!" title="Power Up With Twilight Automation">
+    <RatingBadge slot="actions" variant="plain" />
+  </CtaSection>
+
+  <!-- FAQ -->
+  <section class="section section--gold">
+    <div class="container">
+      <p class="eyebrow">Frequently Asked Questions</p>
+      <div class="faq-intro">
+        <h2>Still Have Questions? We’ve Got You!</h2>
+        <p>Our team of experienced professionals is committed to excellence and driven by a passion for cutting-edge technology. We take pride in our customer-centered approach, working closely with clients to ensure satisfaction and success in every project. At Twilight Automation, we believe in building lasting relationships based on trust and quality service.</p>
+      </div>
+      <div class="faq-columns">
+        <Faq items={homeFaqsLeft} />
+        <Faq items={homeFaqsRight} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero__grid { display: flex; gap: var(--col-gap); margin-bottom: 40px; }
+  .hero__copy, .hero__form-col { flex: 1 1 0; min-width: 0; }
+  .hero__title { margin-bottom: 20px; color: var(--color-light); }
+  .hero__text { margin-bottom: 20px; color: var(--color-light); }
+  .hero__form-col { display: flex; justify-content: flex-end; }
+  .hero__form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 485px;
+    padding: 20px 30px 30px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .hero__form-title { margin: 0 0 20px; font-size: 20px; line-height: 1.8; color: var(--color-light); }
+  .hero__stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 800px; margin-inline: auto; }
+  .hero__stats > * { flex: 0 0 264px; }
+  .stat { color: var(--color-light); margin-block: 20px; }
+  .stat__number { margin: 0 0 8px; font-size: 80px; font-weight: 500; line-height: 1.3; letter-spacing: -0.07em; }
+  .stat__number span { letter-spacing: -5.6px; }
+  .stat__label { margin: 0; }
+  .hero__rating { display: flex; }
+
+  /* Clients */
+  .clients-band { padding: 40px 0 50px; overflow: hidden; }
+
+  /* Tabs */
+  .tabs__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; margin-bottom: 24px; }
+  .tabs__tab {
+    position: relative;
+    padding: 16px 8px;
+    border: 0;
+    background: none;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .tabs__tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: transparent;
+    transition: background-color var(--transition);
+  }
+  .tabs__tab:hover::after, .tabs__tab[aria-selected='true']::after { background: var(--color-primary); }
+  .tabs__panel { display: flex; }
+  .tabs__panel[hidden] { display: none; }
+  .tabs__copy {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px;
+    background: var(--color-primary-soft);
+  }
+  .tabs__title { margin-bottom: 16px; }
+  .tabs__media { flex: 1 1 0; min-height: 327px; }
+  .tabs__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  /* About */
+  .about__title { max-width: 425px; margin-bottom: 20px; }
+  .about__intro { display: flex; gap: var(--col-gap); margin-bottom: 80px; }
+  .about__media { flex: 0 0 41.4%; }
+  .about__copy { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 30px; }
+  .about__boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--col-gap); }
+
+  /* How it works */
+  .works__intro { display: flex; gap: var(--col-gap); margin-bottom: 80px; }
+  .works__copy, .works__card { flex: 1 1 0; min-width: 0; }
+  .works__title { margin-bottom: 20px; }
+  .works__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 30px 30px;
+    background: var(--color-primary);
+    border-radius: 7px;
+    box-shadow: var(--shadow-image);
+  }
+  .works__support { display: flex; align-items: flex-start; gap: 20px; padding: 30px; }
+  .works__support :global(.icon) { flex-shrink: 0; color: var(--color-ink); }
+  .works__support-title { margin: 0 0 5px; font-size: 24px; font-weight: 600; line-height: 1.4; color: var(--color-heading); }
+  .works__support-text { margin: 0; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
+  .steps__item { padding-right: 20px; }
+  .steps__marker { display: flex; align-items: center; margin-bottom: 10px; }
+  .steps__marker::after { content: ''; flex: 1; border-top: 1px dashed #000; }
+  .steps__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 5px 0 0;
+    border: 1px solid #000;
+    border-radius: 100px;
+    background: var(--color-primary);
+  }
+  .steps__title { margin: 0 0 10px; font-size: 18px; font-weight: 500; line-height: 1.8; }
+  .steps__text { margin: 0; }
+
+  /* Recent articles */
+  .recent__title { margin-bottom: 30px; }
+  .recent__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  /* FAQ */
+  .faq-intro { display: flex; align-items: flex-start; gap: var(--col-gap); margin-bottom: 80px; }
+  .faq-intro > * { flex: 1 1 0; }
+  .faq-columns { display: flex; gap: var(--col-gap); align-items: flex-start; }
+  .faq-columns > :global(*) { flex: 1 1 0; }
+
+  @media (max-width: 1023px) {
+    .hero__grid, .about__intro, .works__intro, .faq-intro, .faq-columns { flex-direction: column; gap: 30px; }
+    .hero__title { font-size: 36px; }
+    .hero__form-col { justify-content: flex-start; }
+    .hero__form { max-width: none; }
+    .tabs__panel { flex-direction: column; }
+    .tabs__media { min-height: 0; }
+    .about__copy { padding: 0; }
+    .about__boxes, .recent__grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 30px; }
+    .about__intro, .works__intro, .faq-intro { margin-bottom: 50px; }
+    .faq-columns > :global(*) { max-width: none; }
+  }
+  @media (max-width: 767px) {
+    .hero__title { font-size: 32px; }
+    .stat__number { font-size: 55px; }
+    .tabs__list { gap: 8px 16px; }
+    .about__boxes, .recent__grid, .steps { grid-template-columns: 1fr; }
+    .works__support { padding: 30px 0; }
+  }
+</style>

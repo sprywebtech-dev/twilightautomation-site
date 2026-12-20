@@ -1,0 +1,48 @@
+---
+/**
+ * Image + text row ("What We Do" on the home and About pages): image on one side, heading, text (slot)
+ * and a button on the other. `reverse` puts the image on the right. On narrow screens the image is first.
+ * A button with `popup` opens the quote popup (href is the /contact/ fallback).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  title: string;
+  button?: { label: string; href?: string; popup?: boolean };
+  reverse?: boolean;
+  shadow?: boolean;
+  /** Vertical alignment of the text column. */
+  center?: boolean;
+}
+const { image, alt, title, button, reverse = false, shadow = false, center = true } = Astro.props;
+---
+<div class:list={['feature', { 'feature--reverse': reverse }]}>
+  <div class="feature__media">
+    <Image src={image} alt={alt} widths={[400, 600, 800, 1040]} sizes="(max-width: 1023px) 90vw, 516px" class:list={['feature__img', { 'img-shadow': shadow }]} />
+  </div>
+  <div class:list={['feature__body', { 'feature__body--center': center }]}>
+    <h3 class="feature__title">{title}</h3>
+    <div class="feature__text"><slot /></div>
+    {button && (
+      <a class="btn btn--primary" href={button.popup ? '/contact/' : button.href} data-popup={button.popup ? 'quote' : undefined}>{button.label}</a>
+    )}
+  </div>
+</div>
+
+<style>
+  .feature { display: flex; gap: var(--col-gap); width: 100%; margin-bottom: 80px; }
+  .feature--reverse { flex-direction: row-reverse; }
+  .feature__media, .feature__body { flex: 1 1 0; min-width: 0; }
+  .feature__media { display: flex; flex-direction: column; justify-content: center; }
+  .feature__img { width: 100%; height: auto; }
+  .feature__body { display: flex; flex-direction: column; align-items: flex-start; }
+  .feature__body--center { justify-content: center; }
+  .feature__title { margin-bottom: 20px; }
+  .feature__text { margin-bottom: 20px; }
+  @media (max-width: 1023px) {
+    .feature, .feature--reverse { flex-direction: column; gap: 30px; margin-bottom: 60px; }
+  }
+</style>

@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) to test the form Worker locally with `npm run preview:worker`.
+# In production these are Worker secrets: `npx wrangler secret put BREVO_API_KEY` / `FORM_RECIPIENTS`.
+BREVO_API_KEY=
+FORM_RECIPIENTS=

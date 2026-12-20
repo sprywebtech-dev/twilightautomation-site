@@ -1,0 +1,116 @@
+---
+/**
+ * Table of contents built from a rendered post's headings (h2, nested h3 and h4). Sticky beside the post;
+ * nested levels open for the section being read, like the original (tocbot).
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props { headings: MarkdownHeading[]; title?: string }
+const { headings, title = 'Table Of Contents' } = Astro.props;
+
+type Node = { h: MarkdownHeading; children: Node[] };
+const tree: Node[] = [];
+const stack: Node[] = [];
+for (const h of headings.filter((x) => x.depth >= 2 && x.depth <= 4)) {
+  const node: Node = { h, children: [] };
+  while (stack.length && stack[stack.length - 1].h.depth >= h.depth) stack.pop();
+  (stack.length ? stack[stack.length - 1].children : tree).push(node);
+  stack.push(node);
+}
+---
+<div class="toc">
+  <p class="toc__title">{title}</p>
+  <nav class="toc__nav" aria-label={title} data-toc>
+    {tree.length === 0 ? 'There are no headings in this document.' : (
+      <ol class="toc__list toc__list--root">
+        {tree.map((a) => (
+          <li>
+            <a class="toc__link" href={`#${a.h.slug}`}>{a.h.text}</a>
+            {a.children.length > 0 && (
+              <ol class="toc__list">
+                {a.children.map((b) => (
+                  <li>
+                    <a class="toc__link" href={`#${b.h.slug}`}>{b.h.text}</a>
+                    {b.children.length > 0 && (
+                      <ol class="toc__list">
+                        {b.children.map((c) => <li><a class="toc__link" href={`#${c.h.slug}`}>{c.h.text}</a></li>)}
+                      </ol>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    )}
+  </nav>
+</div>
+
+<script>
+  // Highlight the link of the section being read (like tocbot did).
+  const nav = document.querySelector<HTMLElement>('[data-toc]');
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const targets = links
+      .map((a) => ({ a, el: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
+      .filter((t): t is { a: HTMLAnchorElement; el: HTMLElement } => !!t.el);
+    let current: HTMLAnchorElement | undefined;
+    const update = () => {
+      let active = targets[0];
+      for (const t of targets) if (t.el.getBoundingClientRect().top <= 120) active = t;
+      if (active && active.a !== current) {
+        current?.classList.remove('is-active');
+        active.a.classList.add('is-active');
+        current = active.a;
+        nav.querySelectorAll('li.is-open').forEach((li) => li.classList.remove('is-open'));
+        for (let li = active.a.closest('li'); li; li = li.parentElement?.closest('li') ?? null) li.classList.add('is-open');
+      }
+    };
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { update(); ticking = false; });
+    }, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  .toc { width: 100%; }
+  .toc__title { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; color: var(--color-heading); text-transform: capitalize; }
+  .toc__nav { padding-top: 15px; }
+  .toc__list { margin: 0; padding: 0 0 0 21px; list-style: none; }
+  .toc__list .toc__list { display: none; }
+  .toc__list li.is-open > .toc__list { display: block; }
+  .toc__list--root { position: relative; overflow: hidden; }
+  .toc__list li { position: relative; padding-block: 19px 0; line-height: 1.2; }
+  .toc__list li:last-child { padding-bottom: 19px; }
+  .toc__link {
+    display: inline-block;
+    font-size: 16px;
+    line-height: 1.2;
+    color: #6b7280;
+    text-decoration: none;
+  }
+  .toc__list--root::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: #e5e7eb;
+  }
+  .toc__link.is-active::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -21px;
+    width: 3px;
+    background: var(--color-primary);
+  }
+  .toc__list .toc__list .toc__link.is-active::after { left: -42px; }
+  .toc__link:hover { color: #1f2937; }
+  .toc__link.is-active { font-weight: 500; color: #1f2937; }
+</style>

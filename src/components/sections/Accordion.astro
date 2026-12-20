@@ -1,0 +1,61 @@
+---
+/**
+ * Accordion in the original service-page style: gold title bars with a black chevron, soft gold panels.
+ * The first item starts open, like the original. Native <details>. Content may contain HTML.
+ */
+import Icon from '../ui/Icon.astro';
+
+export type AccordionItem = { title: string; content: string };
+interface Props {
+  items: AccordionItem[];
+  /** Open the first item on load (default true). */
+  openFirst?: boolean;
+  class?: string;
+}
+const { items, openFirst = true, class: className } = Astro.props;
+---
+<div class:list={['accordion', className]}>
+  {items.map((item, i) => (
+    <details class="accordion__item" open={openFirst && i === 0}>
+      <summary class="accordion__button">
+        <h3 class="accordion__title">{item.title}</h3>
+        <span class="accordion__icon"><Icon name="chevron-down" size={22} /></span>
+      </summary>
+      <div class="accordion__panel" set:html={item.content} />
+    </details>
+  ))}
+</div>
+
+<style>
+  .accordion {
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid rgba(234, 192, 93, 0.21);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .accordion__item + .accordion__item { border-top: 1px solid rgba(234, 192, 93, 0.21); }
+  .accordion__button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--color-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+  .accordion__button::-webkit-details-marker { display: none; }
+  .accordion__button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -3px; }
+  .accordion__title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.15; color: var(--color-heading); }
+  .accordion__icon { display: flex; flex-shrink: 0; color: #000; transform: rotate(-90deg); transition: transform var(--transition); }
+  .accordion__item[open] .accordion__icon { transform: rotate(0deg); }
+  .accordion__panel {
+    padding: 16px;
+    background: rgba(234, 192, 93, 0.21);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .accordion__panel :global(p) { margin: 0 0 1em; }
+  .accordion__panel :global(p:last-child) { margin-bottom: 0; }
+</style>

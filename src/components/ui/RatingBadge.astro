@@ -1,0 +1,48 @@
+---
+/**
+ * Static "Top Rated" Google rating badge (replaces the Trustindex widget, which loaded a third-party script).
+ * Links to the Google Business Profile. Update `rating`/`ratingYear` in src/data/site.ts when they change.
+ * variant "dark": dark card (hero); "plain": no background (on a dark photo section).
+ */
+import googleLogo from '../../assets/images/badges/google-logo.svg';
+import googleLogoDark from '../../assets/images/badges/google-logo-dark.svg';
+import { business } from '../../data/site';
+
+interface Props { variant?: 'dark' | 'plain' }
+const { variant = 'dark' } = Astro.props;
+const logo = variant === 'dark' ? googleLogoDark : googleLogo;
+---
+<a class:list={['rating', `rating--${variant}`]} href={business.googleMapsUrl} target="_blank" rel="noopener" aria-label={`Rated ${business.rating} out of 5 on Google. Top Rated Service ${business.ratingYear}. Read our Google reviews.`}>
+  <span class="rating__row">
+    <img src={logo.src} width="70" height="22" alt="Google" loading="lazy" class="rating__logo" />
+    <span class="rating__stars" aria-hidden="true">
+      {Array.from({ length: 5 }).map(() => (
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="#f6bb06" d="M12 .587l3.668 7.568L24 9.306l-6.064 5.828 1.48 8.279L12 19.446l-7.416 3.967 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
+      ))}
+    </span>
+    <span class="rating__score">{business.rating}</span>
+  </span>
+  <span class="rating__title">Top Rated Service {business.ratingYear}</span>
+  <span class="rating__sub">Based on our Google reviews</span>
+</a>
+
+<style>
+  .rating {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    border-radius: 12px;
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-body);
+  }
+  .rating--dark { background: #191919; }
+  .rating__row { display: flex; align-items: center; gap: 8px; }
+  .rating__logo { width: 70px; height: 22px; }
+  .rating__stars { display: flex; gap: 1px; }
+  .rating__score { margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1; }
+  .rating__title { margin: 5px 0 2px; font-size: 16.5px; font-weight: 600; line-height: 1.4; }
+  .rating__sub { font-size: 14px; line-height: 1.4; }
+  .rating:hover .rating__title { text-decoration: underline; }
+</style>

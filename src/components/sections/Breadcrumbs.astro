@@ -1,0 +1,24 @@
+---
+/** Breadcrumb trail (light text on the dark page header) + BreadcrumbList schema from the same data. */
+import { breadcrumbSchema, type Crumb } from '../../lib/schema';
+
+interface Props { crumbs: Crumb[] }
+const { crumbs } = Astro.props;
+---
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  {crumbs.map((c, i) => (
+    <>
+      {i > 0 && <span class="breadcrumb__sep" aria-hidden="true">»</span>}
+      {c.path && i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span class="breadcrumb__current" aria-current="page">{c.name}</span>}
+    </>
+  ))}
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema(crumbs))} />
+
+<style>
+  .breadcrumb { margin: 10px 0; padding: 10px 0; font-size: 14px; line-height: 1.8; }
+  .breadcrumb a { color: var(--color-primary); font-weight: 600; text-decoration: none; transition: color var(--transition); }
+  .breadcrumb a:hover { color: var(--color-light); }
+  .breadcrumb__sep { margin: 0 8px; color: #999; }
+  .breadcrumb__current { color: var(--color-light); }
+</style>

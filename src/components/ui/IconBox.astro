@@ -1,0 +1,47 @@
+---
+/** White card with a gold-bordered icon, title and text (home "About" section, service pages). */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props { icon: IconName; title: string; class?: string }
+const { icon, title, class: className } = Astro.props;
+---
+<div class:list={['icon-box', className]}>
+  <div class="icon-box__icon"><Icon name={icon} size={25} /></div>
+  <div class="icon-box__content">
+    <p class="icon-box__title">{title}</p>
+    <div class="icon-box__text"><slot /></div>
+    <slot name="after" />
+  </div>
+</div>
+
+<style>
+  .icon-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+    padding: 30px;
+    background: var(--color-white);
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .icon-box__icon {
+    display: flex;
+    padding: 18px;
+    background: var(--color-white);
+    border: 3px solid var(--color-primary);
+    border-radius: 4px;
+    color: var(--color-ink);
+  }
+  .icon-box__content { display: flex; flex-direction: column; align-items: flex-start; }
+  .icon-box__title {
+    margin: 0 0 10px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-heading);
+    text-transform: capitalize;
+  }
+  .icon-box__text { font-size: 16px; line-height: 1.8; }
+</style>

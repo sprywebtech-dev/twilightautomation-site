@@ -1,0 +1,66 @@
+---
+/**
+ * "Send Us Your Info or Call" popup (was the Breakdance popup). Opened by any element with
+ * data-popup="quote" (the "Request A Quote", "Contact Us Today", "Get Expert Help Now" buttons);
+ * those links keep href="/contact/" as a fallback. Logic in src/scripts/site.ts.
+ */
+import Icon from '../ui/Icon.astro';
+import Form from '../ui/Form.astro';
+import { business } from '../../data/site';
+import { popupForm } from '../../data/forms';
+---
+<dialog class="popup" id="popup-quote" data-popup-dialog="quote" aria-labelledby="popup-quote-title">
+  <div class="popup__box">
+    <button class="popup__close" type="button" data-popup-close aria-label="Close"><Icon name="close" size={20} /></button>
+    <p class="popup__title" id="popup-quote-title">
+      Send Us Your Info or Call <a href={business.telephoneHref}>(563) 278-7896</a>
+    </p>
+    <Form id="popup-form" formName={popupForm.formName} fields={popupForm.fields} submitLabel="Submit" compact class="popup__form" />
+  </div>
+</dialog>
+
+<style>
+  .popup {
+    width: 500px;
+    max-width: calc(100vw - 40px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .popup::backdrop { background: rgba(0, 0, 0, 0.75); }
+  .popup[open] { animation: popup-fade 300ms linear; }
+  @keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .popup__box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    background: var(--color-primary);
+  }
+  .popup__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    padding: 6px;
+    border: 0;
+    background: rgba(0, 0, 0, 0.74);
+    color: #fff;
+    cursor: pointer;
+  }
+  .popup__title { margin: 0 0 20px; font-size: 20px; line-height: 1.8; }
+  .popup__title a { text-decoration: none; }
+  .popup__title a:hover { text-decoration: underline; }
+  .popup :global(.form__input) { border: 2px solid var(--color-ink); }
+  .popup :global(.form__actions .btn) { background: var(--color-ink); color: var(--color-white); }
+
+  @media (max-width: 1023px) { .popup { width: 450px; } }
+  @media (max-width: 479px) {
+    .popup { width: 375px; }
+    .popup__title { font-size: 16px; }
+  }
+</style>

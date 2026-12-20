@@ -1,0 +1,257 @@
+---
+/**
+ * Body of a service page (the original's shared service template): intro, two image/text bands,
+ * accordions, check list, icon boxes, FAQ and a photo call-to-action. Content comes from
+ * src/data/service-pages.ts; FAQs from src/data/service-faqs.ts. Buttons open the quote popup.
+ */
+import { Image, getImage } from 'astro:assets';
+import Accordion from './Accordion.astro';
+import Faq from './Faq.astro';
+import Icon from '../ui/Icon.astro';
+import type { ServicePageData } from '../../data/service-pages';
+import type { FaqItem } from '../../lib/schema';
+
+import controlPanel from '../../assets/images/photos/electrical-control-panel.webp';
+import panelBreakers from '../../assets/images/photos/electrical-panel-breakers.webp';
+import customAutomation from '../../assets/images/photos/custom-automation-solutions.webp';
+import engineeringPanel from '../../assets/images/photos/electrical-engineering-panel.webp';
+import engineeringBg from '../../assets/images/photos/electrical-engineering-background.webp';
+import logoSecondary from '../../assets/images/brand/logo-secondary.webp';
+import customAutomationCrop from '../../assets/images/photos/custom-automation-solutions-crp-rz.webp';
+import electricalPanel from '../../assets/images/photos/electrical-panel.webp';
+
+interface Props {
+  page: ServicePageData;
+  faqs?: FaqItem[];
+}
+const { page, faqs = [] } = Astro.props;
+const bg = async (src: ImageMetadata) => (await getImage({ src, width: 1120, format: 'webp' })).src;
+const splitImages = [await bg(controlPanel), await bg(panelBreakers)];
+const ctaBg = (await getImage({ src: engineeringBg, width: Math.min(1920, engineeringBg.width), format: 'webp' })).src;
+const popup = { href: '/contact/', 'data-popup': 'quote' };
+---
+<!-- Intro -->
+<section class="svc-intro">
+  <div class="container">
+    <h2 class:list={['svc-intro__title', { 'svc-intro__title--tight': page.intro.tagline }]}>{page.intro.title}</h2>
+    {page.intro.tagline && <p class="svc-intro__tagline">{page.intro.tagline}</p>}
+    <div class="svc-intro__text" set:html={page.intro.content} />
+  </div>
+</section>
+
+<!-- Two image/text bands -->
+<section class="svc-splits">
+  {page.splits.map((s, i) => (
+    <div class:list={['svc-split', { 'svc-split--reverse': i % 2 === 1 }]}>
+      <div class="svc-split__copy">
+        <h3 class="svc-split__title">{s.title}</h3>
+        <div set:html={s.content} />
+      </div>
+      <div class="svc-split__photo" style={`background-image: url("${splitImages[i % 2]}")`} role="presentation"></div>
+    </div>
+  ))}
+</section>
+
+<!-- Accordion + tall image -->
+<section class="section">
+  <div class="container svc-cols">
+    <div class="svc-panels__copy">
+      <h2 class="svc-h2">{page.panels.title}</h2>
+      {page.panels.content && <div class="svc-text" set:html={page.panels.content} />}
+      <Accordion items={page.panels.accordion} class="svc-accordion" />
+      <a class="btn btn--ink" {...popup}>{page.panels.button}</a>
+    </div>
+    <div class="svc-panels__media">
+      <Image src={customAutomation} alt={page.panels.imageAlt} widths={[540, 1064]} sizes="(max-width: 1023px) 90vw, 532px" class="img-shadow" />
+    </div>
+  </div>
+</section>
+
+<!-- Check list + modernize -->
+<section class="section svc-tint">
+  <div class="container">
+    <div class="svc-cols svc-cols--advances">
+      <div>
+        <h2 class="svc-h2">{page.advances.title}</h2>
+        <div class="svc-text" set:html={page.advances.content} />
+        <ul class="svc-checks">
+          {page.advances.checks.map((c) => (
+            <li><span class="svc-checks__icon"><Icon name="check-circle" size={20} /></span>{c}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="svc-advances__media">
+        <Image src={engineeringPanel} alt={page.advances.imageAlt} widths={[420, 840]} sizes="(max-width: 1023px) 90vw, 409px" class="img-shadow" />
+      </div>
+    </div>
+    <div class="svc-cols">
+      <div class="svc-col">
+        <Image src={engineeringBg} alt={page.modernize.imageAlt} widths={[520, 1032]} sizes="(max-width: 1023px) 90vw, 516px" class="img-shadow svc-img" />
+        <a class="btn btn--ink" {...popup}>{page.modernize.button}</a>
+      </div>
+      <div class="svc-col">
+        <h2 class="svc-h2">{page.modernize.title}</h2>
+        {page.modernize.content && <div class="svc-text" set:html={page.modernize.content} />}
+        <Accordion items={page.modernize.accordion} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Expertise -->
+<section class="section">
+  <div class="container">
+    <div class="svc-cols svc-cols--spaced">
+      <div class="svc-col">
+        <h2 class="svc-h2">{page.expertise.title}</h2>
+        <div class="svc-text" set:html={page.expertise.content} />
+        <a class="btn btn--ink" {...popup}>{page.expertise.button}</a>
+      </div>
+      <div class="svc-col svc-col--center">
+        <Image src={logoSecondary} alt={page.expertise.logoAlt} width={350} widths={[350, 700]} sizes="350px" class="svc-logo" />
+      </div>
+    </div>
+    <div class="svc-cols">
+      <div class="svc-col">
+        <Image src={customAutomationCrop} alt={page.expertise.imageAlt} widths={[520, 1032]} sizes="(max-width: 1023px) 90vw, 516px" class="img-shadow svc-img" />
+      </div>
+      <div class="svc-col">
+        <Accordion items={page.expertise.accordion} />
+        {page.expertise.accordionButton && <a class="btn btn--ink svc-after-accordion" {...popup}>{page.expertise.accordionButton}</a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Commitment + icon boxes -->
+<section class="section svc-tint">
+  <div class="container">
+    <div class="svc-cols svc-cols--commit">
+      <div class="svc-col">
+        <h2 class="svc-h2">{page.commitment.title}</h2>
+        <div class="svc-text" set:html={page.commitment.content} />
+        <a class="btn btn--ink" {...popup}>{page.commitment.button}</a>
+      </div>
+      <div class="svc-col svc-col--center">
+        <Image src={electricalPanel} alt={page.commitment.imageAlt} widths={[520, 1032]} sizes="(max-width: 1023px) 90vw, 516px" class="img-shadow svc-img" />
+      </div>
+    </div>
+    <div class="svc-boxes">
+      {page.commitment.boxes.map((b) => (
+        <div class="svc-box">
+          <div class="svc-box__icon"><Icon name={b.icon} size={25} /></div>
+          <div class="svc-box__content">
+            <p class="svc-box__title">{b.title}</p>
+            <div class="svc-box__text" set:html={b.content} />
+            {b.button && <a class="btn btn--dark svc-box__button" {...popup}>{b.button}</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{faqs.length > 0 && (
+  <section class="section section--gold svc-faq">
+    <div class="container">
+      <p class="eyebrow">Frequently Asked Questions</p>
+      <h2 class="svc-faq__title">{page.title} FAQs</h2>
+      <Faq items={faqs} class="svc-faq__list" />
+    </div>
+  </section>
+)}
+
+<!-- Call to action -->
+<section class="section section--photo svc-cta" style={`--bg-image: url("${ctaBg}"); --overlay: 0.6`}>
+  <div class="container svc-cta__inner">
+    <h2 class="svc-cta__title">{page.cta.title}</h2>
+    <div class="svc-cta__text" set:html={page.cta.content} />
+    <a class="btn btn--primary" {...popup}>{page.cta.button}</a>
+  </div>
+</section>
+
+<style>
+  .svc-intro { padding-block: var(--section-y) 39px; }
+  .svc-intro__title { margin-bottom: 40px; }
+  .svc-intro__title--tight { margin-bottom: 10px; }
+  .svc-intro__tagline { margin: 0 0 20px; font-weight: 500; font-style: italic; }
+  .svc-intro__text > :global(:last-child) { margin-bottom: 0; }
+
+  .svc-splits { max-width: var(--container); margin-inline: auto; }
+  .svc-split { display: flex; min-height: 350px; }
+  .svc-split--reverse { flex-direction: row-reverse; }
+  .svc-split__copy {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px;
+    background: var(--color-primary-soft);
+  }
+  .svc-split__title { margin-bottom: 20px; font-size: 20px; line-height: 1.4; }
+  .svc-split__photo { flex: 1 1 0; background-size: cover; background-position: 0 0; }
+
+  .svc-cols { display: flex; gap: var(--col-gap); }
+  .svc-cols > * { flex: 1 1 0; min-width: 0; }
+  .svc-cols--advances, .svc-cols--spaced { margin-bottom: 125px; }
+  .svc-cols--advances > :first-child { flex: 622 1 0; }
+  .svc-cols--advances > :last-child { flex: 409 1 0; }
+  .svc-cols--commit { margin-bottom: 80px; }
+  .svc-col { display: flex; flex-direction: column; align-items: flex-start; }
+  .svc-col--center { align-items: center; justify-content: center; }
+  .svc-h2 { margin-bottom: 20px; font-size: 32px; line-height: 1.1; }
+  .svc-text { margin-bottom: 20px; }
+  .svc-img { width: 100%; height: auto; margin-bottom: 20px; }
+  .svc-col > :global(.accordion) { width: 100%; }
+  .svc-after-accordion { margin-top: 20px; }
+  .svc-logo { width: 350px; max-width: 100%; height: auto; }
+
+  .svc-panels__copy { display: flex; flex-direction: column; align-items: flex-start; padding: 0 30px 30px; }
+  .svc-panels__copy :global(.accordion) { width: 100%; margin-bottom: 20px; }
+  .svc-panels__media :global(img) { width: 100%; height: auto; }
+  .svc-advances__media :global(img) { width: 100%; height: auto; }
+
+  .svc-tint { background: rgba(234, 192, 93, 0.21); }
+
+  .svc-checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+  .svc-checks li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.8; }
+  .svc-checks__icon { display: flex; padding: 3px; border-radius: 50%; background: #3bda2e; color: var(--color-white); }
+
+  .svc-boxes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px var(--col-gap); }
+  .svc-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 30px;
+    background: var(--color-white);
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .svc-box__icon { display: flex; padding: 18px; background: var(--color-white); border: 3px solid var(--color-primary); border-radius: 4px; }
+  .svc-box__content { display: flex; flex-direction: column; align-items: flex-start; }
+  .svc-box__title { margin: 0 0 10px; font-size: 28px; font-weight: 600; line-height: 1.4; color: var(--color-heading); text-transform: capitalize; }
+  .svc-box__button { margin-top: 20px; }
+
+  .svc-faq__title { margin-bottom: 40px; }
+  .svc-faq :global(.svc-faq__list) { max-width: 800px; }
+
+  .svc-cta__inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .svc-cta__title { margin-bottom: 20px; color: var(--color-light); }
+  .svc-cta__text { margin-bottom: 20px; color: var(--color-white); }
+
+  @media (max-width: 1023px) {
+    .svc-split, .svc-split--reverse { flex-direction: column; }
+    .svc-split__photo { min-height: 300px; }
+    .svc-cols { flex-direction: column; gap: 40px; }
+    .svc-cols--advances, .svc-cols--spaced, .svc-cols--commit { margin-bottom: 60px; }
+    .svc-panels__copy { padding: 0; }
+    .svc-h2 { font-size: 28px; }
+    .svc-box__title { font-size: 24px; }
+  }
+  @media (max-width: 767px) {
+    .svc-intro__title { font-size: 26px; }
+    .svc-boxes { grid-template-columns: 1fr; }
+    .svc-h2 { font-size: 26px; }
+  }
+</style>

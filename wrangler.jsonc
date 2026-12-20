@@ -1,0 +1,31 @@
+// wrangler.jsonc — Cloudflare Workers config for twilightautomation.com
+// Static pages come from dist/ (npm run build). The Worker in worker/index.js
+// only runs for the paths in assets.run_worker_first (the form handler).
+{
+  "name": "twilightautomation",
+  "account_id": "2db90d096d00b8ac873e13f5dce08fdc",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/forms/*"]
+  },
+  "vars": {
+    "FROM_EMAIL": "noreply@twilightautomation.com",
+    "FROM_NAME": "Twilight Automation Website",
+    "SUBJECT": "New Lead - Twilight Automation"
+  },
+  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "twilightautomation-leads",
+      "database_id": "{{D1_DATABASE_ID}}",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

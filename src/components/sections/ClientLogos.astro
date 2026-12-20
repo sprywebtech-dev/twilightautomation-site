@@ -1,0 +1,72 @@
+---
+/**
+ * "Our Satisfied Clients" logo marquee: the logos scroll continuously (pause on hover),
+ * fading out at both edges. The list is rendered twice for a seamless loop; the copy is hidden from
+ * screen readers. Static row when the visitor prefers reduced motion.
+ */
+import { Image } from 'astro:assets';
+import bellota from '../../assets/images/clients/bellota.webp';
+import fulton from '../../assets/images/clients/fulton-corp.webp';
+import bayer from '../../assets/images/clients/bayer.webp';
+import ise from '../../assets/images/clients/ise.webp';
+import jd from '../../assets/images/clients/jd.webp';
+import mmf from '../../assets/images/clients/mmf.webp';
+import mpf from '../../assets/images/clients/mpf.webp';
+import tyson from '../../assets/images/clients/tyson-foods.webp';
+
+interface Props {
+  title?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { title = 'Our Satisfied Clients', headingLevel: H = 'h2' } = Astro.props;
+const logos = [
+  { src: bellota, alt: 'Bellota logo' },
+  { src: fulton, alt: 'Fulton Corp. Logo' },
+  { src: bayer, alt: 'Bayer Logo' },
+  { src: ise, alt: 'ISE Logo' },
+  { src: jd, alt: 'John Deere Logo' },
+  { src: mmf, alt: 'MMF Logo' },
+  { src: mpf, alt: 'MPF Logo' },
+  { src: tyson, alt: 'Tyson Foods Logo' },
+];
+---
+<div class="clients">
+  <H class="clients__title">{title}</H>
+  <div class="clients__viewport">
+    <div class="clients__track">
+      {[0, 1].map((copy) => (
+        <ul class="clients__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {logos.map((l) => (
+            <li><Image src={l.src} alt={copy === 1 ? '' : l.alt} height={90} widths={[180, 250]} sizes="180px" class="clients__logo" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .clients { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .clients__title { margin-bottom: 40px; text-align: center; }
+  h3.clients__title { font-size: 40px; line-height: 1.1; }
+  .clients__viewport {
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .clients__track { display: flex; width: max-content; animation: clients-scroll 40s linear infinite; }
+  .clients__viewport:hover .clients__track { animation-play-state: paused; }
+  .clients__list { display: flex; align-items: center; gap: 80px; margin: 0; padding: 0 80px 0 0; list-style: none; }
+  .clients__logo { height: 90px; width: auto; max-width: none; }
+  @keyframes clients-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .clients__track { animation: none; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .clients__list[aria-hidden] { display: none; }
+    .clients__list { flex-wrap: wrap; justify-content: center; gap: 30px; padding: 0; }
+  }
+  @media (max-width: 767px) {
+    h3.clients__title { font-size: 26px; }
+    .clients__logo { height: 70px; }
+    .clients__list { gap: 40px; padding-right: 40px; }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+// Single article (WordPress post), at /<slug>/ like the original.
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import TableOfContents from '../components/posts/TableOfContents.astro';
+import PostCard from '../components/cards/PostCard.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getPosts, postPath, tagSlug, excerpt } from '../lib/content';
+import { articleSchema } from '../lib/schema';
+import { SITE_URL } from '../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const path = postPath(post);
+const url = new URL(path, SITE_URL).href;
+const description = d.description ?? excerpt(post, 30);
+const ogImage = (await getImage({ src: d.image, width: Math.min(1200, d.image.width), format: 'jpg' })).src;
+const category = d.categories[0];
+const all = await getPosts(); // newest first
+const index = all.findIndex((p) => p.id === post.id);
+const newer = all[index - 1];
+const older = all[index + 1];
+const related = all.filter((p) => p.id !== post.id).slice(0, 3);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  ...(category ? [{ name: category.name, path: `/articles/${category.slug}/` }] : []),
+  { name: d.title },
+];
+const share = [
+  { name: 'Facebook', icon: 'facebook-square', color: '#4267b2', href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
+  { name: 'X', icon: 'x-twitter', color: '#000000', href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(d.title)}` },
+  { name: 'LinkedIn', icon: 'linkedin', color: '#0077b5', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+  { name: 'Email', icon: 'envelope-square', color: '#f26522', href: `mailto:?subject=${encodeURIComponent(d.title)}&body=${encodeURIComponent(url)}` },
+] as const;
+---
+<BaseLayout
+  title={d.metaTitle ?? `${d.title} – Twilight Automation`}
+  description={description}
+  ogImage={ogImage}
+  ogImageAlt={d.imageAlt || d.title}
+  ogType="article"
+  publishedTime={d.date.toISOString()}
+  modifiedTime={(d.updated ?? d.date).toISOString()}
+  schema={[articleSchema({ title: d.title, description, path, image: ogImage, datePublished: d.date.toISOString(), dateModified: d.updated?.toISOString() })]}
+>
+  <PageHeader title={d.title} image={d.image} crumbs={crumbs} />
+
+  <article class="post">
+    <div class="container">
+      <div class="post__top">
+        <Image src={d.image} alt={d.imageAlt || d.title} widths={[600, 1063, 1400]} sizes="(max-width: 1119px) 90vw, 1063px" loading="eager" fetchpriority="high" class="post__image" />
+        <div class="post__meta-row">
+          {d.tags.length > 0 && (
+            <p class="post__tags">
+              <Icon name="tags" size={18} />
+              <span class="sr-only">Tags:</span>
+              {d.tags.map((t) => <a href={`/tag/${tagSlug(t)}/`}>{t}</a>)}
+            </p>
+          )}
+          <div class="post__share">
+            <Icon name="share" size={40} class="post__share-icon" />
+            <ul class="post__share-list" aria-label="Share this article">
+              {share.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener" style={`--share: ${s.color}`} aria-label={`Share on ${s.name}`}>
+                    <Icon name={s.icon} size={28} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="post__layout">
+        <div class="post__main">
+          <div class="prose post__body">
+            <Content />
+          </div>
+          {(older || newer) && (
+            <nav class="post-nav" aria-label="More articles">
+              {older && (
+                <a class="post-nav__link" href={postPath(older)} rel="prev">
+                  <span class="post-nav__label">Previous Post</span>
+                  <span class="post-nav__title">{older.data.title}</span>
+                </a>
+              )}
+              {newer && (
+                <a class="post-nav__link post-nav__link--next" href={postPath(newer)} rel="next">
+                  <span class="post-nav__label">Next Post</span>
+                  <span class="post-nav__title">{newer.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+        <aside class="post__aside">
+          <TableOfContents headings={headings} />
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <section class="section section--light related">
+    <div class="container">
+      <p class="related__eyebrow">Articles</p>
+      <h2 class="related__title">Related Articles</h2>
+      <div class="related__grid">
+        {related.map((p) => <PostCard post={p} variant="compact" headingLevel="h3" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .post { padding: 30px 0 var(--section-y); }
+  .post__top { display: flex; flex-direction: column; gap: 20px; margin-bottom: 50px; }
+  .post__image { width: 100%; height: auto; }
+  .post__meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
+  .post__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0; }
+  .post__tags :global(.icon) { margin-right: 11px; }
+  .post__tags a { color: #000; text-decoration: none; }
+  .post__tags a:hover { text-decoration: underline; }
+  .post__share { display: flex; align-items: center; gap: 30px; }
+  .post__share-list { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .post__share-list a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--share);
+    color: #fff;
+    transition: opacity var(--transition);
+  }
+  .post__share-list a:hover { opacity: 0.85; }
+
+  .post__layout { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+  .post__main { flex: 0 1 716px; min-width: 0; }
+  .post-nav { display: flex; justify-content: space-between; gap: 30px; margin-top: 40px; padding-top: 30px; border-top: 1px solid #e5e7eb; }
+  .post-nav__link { display: flex; flex-direction: column; max-width: 48%; text-decoration: none; color: var(--color-ink); }
+  .post-nav__link--next { margin-left: auto; text-align: right; }
+  .post-nav__label { font-size: 14px; color: #6b7280; }
+  .post-nav__title { font-weight: 600; line-height: 1.4; }
+  .post-nav__link:hover .post-nav__title { text-decoration: underline; text-decoration-color: var(--color-primary); }
+  .post__aside { flex: 0 0 307px; position: sticky; top: calc(var(--header-h) + 20px); }
+
+  .related__eyebrow { margin: 0; }
+  .related__title { margin-bottom: 30px; }
+  .related__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+
+  @media (max-width: 1023px) {
+    .post__layout { flex-direction: column; }
+    .post__aside { display: none; }
+    .post__main { flex-basis: auto; }
+    .related__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 767px) {
+    .post__share-list { gap: 12px; }
+    .post__share-list a { width: 48px; height: 48px; }
+    .post__share-icon { display: none; }
+    .related__grid { grid-template-columns: 1fr; }
+  }
+</style>

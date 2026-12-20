@@ -1,0 +1,106 @@
+---
+/**
+ * Contact-style form. It posts to /forms/submit/, handled by the Cloudflare Worker in worker/index.js
+ * (emails the lead through Brevo and saves it to D1). src/scripts/site.ts sends it in the background;
+ * without JavaScript it posts normally and the Worker redirects to `redirect` or /thank-you/.
+ * `compact` hides labels visually (placeholders show instead); labels stay for screen readers.
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+export type Field = {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea' | 'checkboxes' | 'select';
+  placeholder?: string;
+  required?: boolean;
+  half?: boolean;
+  options?: string[];
+  autocomplete?: string;
+};
+
+interface Props {
+  id: string;
+  formName: string;
+  fields: Field[];
+  submitLabel: string;
+  submitClass?: string;
+  submitIcon?: IconName;
+  submitBlock?: boolean;
+  success?: string;
+  redirect?: string;
+  compact?: boolean;
+  onDark?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  formName,
+  fields,
+  submitLabel,
+  submitClass = 'btn--primary',
+  submitIcon,
+  submitBlock = false,
+  success = 'Your message has been received!',
+  redirect,
+  compact = false,
+  onDark = false,
+  class: className,
+} = Astro.props;
+const fid = (f: Field) => `${id}-${f.name}`;
+---
+<form
+  id={id}
+  class:list={['form', { 'form--compact': compact, 'form--on-dark': onDark }, className]}
+  method="post"
+  action="/forms/submit/"
+  data-form-name={formName}
+  data-success={success}
+  data-redirect={redirect}
+  novalidate={false}
+>
+  {fields.map((f) => {
+    const cls = ['form__field', { 'form__field--half': f.half }];
+    if (f.type === 'checkboxes') {
+      return (
+        <fieldset class:list={cls} data-required={f.required ? '' : undefined} data-label={f.label}>
+          <legend class="form__label">{f.label}{f.required && <span class="req" aria-hidden="true"> *</span>}</legend>
+          <div class="form__options">
+            {f.options!.map((opt, i) => (
+              <label class="form__option" for={`${fid(f)}-${i + 1}`}>
+                <input type="checkbox" id={`${fid(f)}-${i + 1}`} name={f.name} value={opt} data-label={f.label} />
+                {opt}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      );
+    }
+    return (
+      <div class:list={cls}>
+        <label class="form__label" for={fid(f)}>{f.label}{f.required && <span class="req" aria-hidden="true">*</span>}</label>
+        {f.type === 'select' ? (
+          <select class="form__input" id={fid(f)} name={f.name} required={f.required} data-label={f.label}>
+            <option value="">Select...</option>
+            {f.options!.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        ) : f.type === 'textarea' ? (
+          <textarea class="form__input" id={fid(f)} name={f.name} placeholder={f.placeholder} required={f.required} data-label={f.label} rows="4"></textarea>
+        ) : (
+          <input class="form__input" id={fid(f)} name={f.name} type={f.type ?? 'text'} placeholder={f.placeholder} required={f.required} autocomplete={f.autocomplete} data-label={f.label} />
+        )}
+      </div>
+    );
+  })}
+  <input type="hidden" name="form_name" value={formName} />
+  <input type="hidden" name="page_url" value={Astro.url.pathname} data-page-url />
+  <input type="hidden" name="started_at" value="" data-started-at />
+  {redirect && <input type="hidden" name="redirect_to" value={redirect} />}
+  <input class="form__hp" type="text" name="swt_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="form__actions">
+    <button type="submit" class:list={['btn', submitClass, { 'btn--block': submitBlock }]}>
+      {submitLabel}
+      {submitIcon && <Icon name={submitIcon} />}
+    </button>
+  </div>
+</form>

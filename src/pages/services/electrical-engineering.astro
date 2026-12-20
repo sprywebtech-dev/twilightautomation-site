@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import ServicePage from '../../components/sections/ServicePage.astro';
+import { servicePages } from '../../data/service-pages';
+import { serviceFaqs } from '../../data/service-faqs';
+import { faqSchema, serviceSchema } from '../../lib/schema';
+import hero from '../../assets/images/photos/electrical-engineering-background.webp';
+
+const page = servicePages['electrical-engineering'];
+const faqs = serviceFaqs['electrical-engineering'];
+const description = 'Discover expert electrical engineering services at Twilight Automation. We provide innovative solutions tailored to your needs, ensuring efficiency and reliability.';
+const crumbs = [{ name: 'Home', path: '/' }, ...(page.underServices ? [{ name: 'Services', path: '/services/' }] : []), { name: page.title }];
+---
+<BaseLayout
+  title="Electrical Engineering – Twilight Automation"
+  description={description}
+  schema={[serviceSchema({ name: page.title, description, path: page.path }), faqSchema(faqs)]}
+>
+  <PageHeader title={page.title} subtitle={page.subtitle} image={hero} crumbs={crumbs} />
+  <ServicePage page={page} faqs={faqs} />
+</BaseLayout>

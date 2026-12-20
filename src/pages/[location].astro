@@ -1,0 +1,310 @@
+---
+/**
+ * Local service-area page, one per city in src/data/locations.ts (URL /<slug>/).
+ * City-specific copy (intro, local paragraphs, industries, FAQs, nearby cities) lives in the data file,
+ * so every page is written for its own community rather than being a template with the name swapped.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import Faq from '../components/sections/Faq.astro';
+import CtaSection from '../components/sections/CtaSection.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import { cities, type City } from '../data/locations';
+import { business } from '../data/site';
+import { faqSchema, serviceSchema, type FaqItem } from '../lib/schema';
+
+import headerBg from '../assets/images/photos/electrical-engineering-background.webp';
+import controlPanel from '../assets/images/photos/electrical-control-panel.webp';
+import ctaBg from '../assets/images/photos/electrical-panel-breakers.webp';
+
+export const getStaticPaths = (() =>
+  cities.map((city) => ({ params: { location: city.slug }, props: { city } }))) satisfies GetStaticPaths;
+
+interface Props { city: City }
+const { city } = Astro.props;
+
+const place = `${city.name}, ${city.state}`;
+const path = `/${city.slug}/`;
+const isHome = city.slug === 'industrial-automation-clinton-ia';
+const description =
+  city.description ??
+  `Industrial automation in ${place}: electrical engineering, PLC/HMI programming, CAD, maintenance and 24/7 troubleshooting from Twilight Automation.`;
+const faqs: FaqItem[] = city.faqs ?? [];
+const nearby = (city.nearby ?? [])
+  .map((slug) => cities.find((c) => c.slug === slug))
+  .filter((c): c is City => Boolean(c));
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Service Areas', path: '/service-areas/' },
+  { name: place },
+];
+
+const services: { name: string; path: string; icon: IconName; text: string }[] = [
+  { name: 'Electrical Engineering', path: '/services/electrical-engineering/', icon: 'svc-electrical', text: 'Control panel design and electrical systems engineering, UL508A certified and following NFPA 70E standards.' },
+  { name: 'PLC / HMI Programming', path: '/services/plc-hmi-programming/', icon: 'svc-plc', text: 'New programs, modifications and upgrades on Rockwell / Allen Bradley, Schneider Electric and Omron platforms.' },
+  { name: 'Preventative Maintenance', path: '/preventative-maintenance-services/', icon: 'svc-maintenance', text: 'Scheduled inspection and service of panels, PLCs and HMIs to reduce unplanned downtime.' },
+  { name: 'Troubleshooting / Support', path: '/services/troubleshooting-support/', icon: 'svc-support', text: `Available 24/7 to find faults and get ${city.name} production running again.` },
+  { name: 'CAD Services', path: '/services/cad-services/', icon: 'svc-cad', text: 'Electrical drawings in AutoCad Electrical and 3D models in Solid Works, fully documented.' },
+  { name: 'PLC & HMI Data Collection', path: '/plc-and-hmi-data-collection-services/', icon: 'svc-data', text: 'Production, downtime and alarm data pulled from the controls you already have.' },
+];
+
+const platforms = ['Rockwell / Allen Bradley', 'Schneider Electric', 'Omron', 'Studio 5000', 'RS Logix 5000 / 500', 'Factory Talk View Studio', 'Sysmac', 'Control Expert', 'Vijeo Designer', 'AutoCad Electrical', 'Solid Works'];
+---
+<BaseLayout
+  title={`Industrial Automation ${place} – Twilight Automation`}
+  description={description}
+  schema={[
+    serviceSchema({ name: `Industrial Automation in ${place}`, description, path, area: `${city.name}, ${city.stateName}` }),
+    ...(faqs.length ? [faqSchema(faqs)] : []),
+  ]}
+>
+  <PageHeader
+    title={`Industrial Automation in ${place}`}
+    subtitle={city.subtitle}
+    image={headerBg}
+    crumbs={crumbs}
+  />
+
+  <!-- Intro -->
+  <section class="section">
+    <div class="container loc-cols">
+      <div class="loc-col">
+        <p class="eyebrow">{city.county}, {city.stateName}</p>
+        <h2 class="loc-h2">Automation &amp; Controls Support for {city.name} Industry</h2>
+        {city.intro && <p>{city.intro}</p>}
+        <p>
+          {isHome
+            ? 'Our team is based right here in Clinton, and we provide'
+            : `Based in Clinton, Iowa, ${city.drive} away, we provide`}{' '}
+          electrical engineering, PLC and HMI programming, CAD services, preventative maintenance, data collection and
+          24/7 troubleshooting for {city.name} manufacturers, with full documentation on every project.
+        </p>
+        <div class="loc-actions">
+          <a class="btn btn--primary" href="/contact/" data-popup="quote">Request A Quote</a>
+          <a class="btn btn--ink" href={business.telephoneHref}>Call {business.telephoneDisplay}</a>
+        </div>
+      </div>
+      <div class="loc-col loc-col--media">
+        <Image
+          src={controlPanel}
+          alt={`Industrial control panel of the kind Twilight Automation engineers and supports in ${place}`}
+          widths={[540, 1064]}
+          sizes="(max-width: 1023px) 90vw, 532px"
+          class="img-shadow loc-img"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section section--light">
+    <div class="container">
+      <p class="eyebrow">Our Services in {city.name}</p>
+      <h2 class="section-title loc-h2">Industrial Automation Services for {place}</h2>
+      <ul class="loc-services">
+        {services.map((s) => (
+          <li class="loc-service">
+            <a class="loc-service__link" href={s.path}>
+              <span class="loc-service__icon"><Icon name={s.icon} size={28} /></span>
+              <span class="loc-service__title">{s.name}</span>
+              <span class="loc-service__text">{s.text}</span>
+              <span class="loc-service__more">Learn more <Icon name="arrow-right" size={14} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Why local -->
+  <section class="section">
+    <div class="container loc-cols">
+      <div class="loc-col">
+        <p class="eyebrow">{isHome ? 'Our Home Base' : 'Close By When It Matters'}</p>
+        <h2 class="loc-h2">{isHome ? `Why Clinton Plants Work With Twilight Automation` : `Why ${city.name} Plants Choose a Nearby Team`}</h2>
+        {(city.local ?? []).map((p) => <p>{p}</p>)}
+      </div>
+      <div class="loc-col loc-aside">
+        {city.industries && city.industries.length > 0 && (
+          <div class="loc-card">
+            <h3 class="loc-card__title">Industries We Support in {city.name}</h3>
+            <ul class="loc-checks">
+              {city.industries.map((i) => (
+                <li><span class="loc-checks__icon"><Icon name="check-circle" size={18} /></span>{i}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="loc-card loc-card--dark">
+          <h3 class="loc-card__title">Certified &amp; Standards-Based</h3>
+          <p>We are OSHA certified, UL508A Certified, and utilize NFPA 70E standards.</p>
+          <p class="loc-card__label">Platforms &amp; software</p>
+          <ul class="loc-tags">
+            {platforms.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {faqs.length > 0 && (
+    <section class="section section--gold">
+      <div class="container">
+        <p class="eyebrow">Frequently Asked Questions</p>
+        <h2 class="section-title loc-h2">{city.name} Industrial Automation FAQs</h2>
+        <Faq items={faqs} class="loc-faq" />
+      </div>
+    </section>
+  )}
+
+  {nearby.length > 0 && (
+    <section class="section">
+      <div class="container loc-nearby">
+        <p class="eyebrow">Nearby Service Areas</p>
+        <h2 class="section-title loc-h2">We Also Serve Near {city.name}</h2>
+        <ul class="loc-nearby__list">
+          {nearby.map((c) => (
+            <li>
+              <a class="loc-nearby__link" href={`/${c.slug}/`}>
+                <Icon name="location" size={16} />
+                <span>Industrial Automation in {c.name}, {c.state}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="loc-nearby__all" href="/service-areas/">View all service areas <Icon name="arrow-right" size={14} /></a>
+      </div>
+    </section>
+  )}
+
+  <CtaSection
+    image={ctaBg}
+    eyebrow={`Industrial automation in ${place}`}
+    title={`Need Controls Help in ${city.name}?`}
+    text={`Call ${business.telephoneDisplay}, email ${business.email}, or request a quote and we will get back to you. Troubleshooting and support is available 24/7.`}
+  />
+</BaseLayout>
+
+<style>
+  .loc-cols { display: flex; gap: var(--col-gap); }
+  .loc-cols > * { flex: 1 1 0; min-width: 0; }
+  .loc-col { display: flex; flex-direction: column; align-items: flex-start; }
+  .loc-col p { margin: 0 0 20px; }
+  .loc-col--media { justify-content: center; }
+  .loc-h2 { margin-bottom: 20px; font-size: 32px; line-height: 1.1; }
+  .section-title.loc-h2 { margin-bottom: 40px; }
+  .loc-img { width: 100%; height: auto; }
+  .loc-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; }
+
+  .loc-services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .loc-service { display: flex; }
+  .loc-service__link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 30px;
+    background: var(--color-white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .loc-service__link:hover { transform: translateY(-3px); box-shadow: 0 0 40px 0 rgba(0, 0, 0, 0.2); }
+  .loc-service__link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .loc-service__icon {
+    display: flex;
+    padding: 16px;
+    border: 3px solid var(--color-primary);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+  }
+  .loc-service__title { font-size: 22px; font-weight: 600; line-height: 1.3; color: var(--color-heading); }
+  .loc-service__text { font-size: 16px; line-height: 1.7; }
+  .loc-service__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  .loc-aside { gap: 30px; }
+  .loc-card {
+    width: 100%;
+    padding: 30px;
+    background: var(--color-primary-soft);
+    border-radius: var(--radius);
+  }
+  .loc-card--dark { background: var(--color-black); color: var(--color-light); }
+  .loc-card--dark .loc-card__title { color: var(--color-primary); }
+  .loc-card__title { margin: 0 0 16px; font-size: 22px; line-height: 1.3; }
+  .loc-card p { margin: 0 0 16px; }
+  .loc-card__label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .loc-checks { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .loc-checks li { display: flex; align-items: center; gap: 10px; font-weight: 500; line-height: 1.5; }
+  .loc-checks__icon { display: flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background: var(--color-ink); color: var(--color-primary); }
+  .loc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .loc-tags li {
+    padding: 4px 10px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .section--gold :global(.loc-faq) { max-width: 800px; }
+
+  .loc-nearby { display: flex; flex-direction: column; align-items: flex-start; }
+  .loc-nearby__list { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 30px; padding: 0; list-style: none; }
+  .loc-nearby__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: var(--color-light);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--transition);
+  }
+  .loc-nearby__link:hover { background: var(--color-primary); }
+  .loc-nearby__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 1023px) {
+    .loc-cols { flex-direction: column; gap: 40px; }
+    .loc-h2 { font-size: 28px; }
+    .loc-services { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 767px) {
+    .loc-h2 { font-size: 26px; }
+    .loc-services { grid-template-columns: 1fr; }
+    .loc-service__link, .loc-card { padding: 24px; }
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+/** Site footer: contact details, service links, social links, "Request A Quote" form and copyright bar. */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import Form from '../ui/Form.astro';
+import logo from '../../assets/images/brand/logo.webp';
+import osha from '../../assets/images/brand/osha-logo.webp';
+import ul508a from '../../assets/images/brand/ul-508a-logo.webp';
+import { business, footerServices } from '../../data/site';
+import { footerForm } from '../../data/forms';
+
+const serviceIcons = {
+  '/services/electrical-engineering/': 'svc-electrical',
+  '/services/troubleshooting-support/': 'svc-support',
+  '/services/cad-services/': 'svc-cad',
+  '/services/plc-hmi-programming/': 'svc-plc',
+} as const;
+---
+<footer class="footer">
+  <div class="footer__main">
+    <div class="container footer__grid">
+      <div class="footer__col footer__col--about">
+        <a class="footer__brand" href="/">
+          <Image src={logo} alt="Twilight Automation Logo" width={56} height={56} widths={[56, 112]} sizes="56px" />
+          <h3 class="footer__title footer__title--brand">Twilight Automation</h3>
+        </a>
+        <ul class="footer__list footer__list--contact">
+          <li><span class="footer__icon"><Icon name="location" size={20} /></span><span>{business.locality}, {business.region}</span></li>
+          <li><a href={`mailto:${business.email}`}><span class="footer__icon"><Icon name="envelope" size={20} /></span><span>{business.email}</span></a></li>
+          <li><a href={business.telephoneHref}><span class="footer__icon"><Icon name="phone" size={20} /></span><span>{business.telephoneDisplay}</span></a></li>
+        </ul>
+        <p class="footer__certs">We are OSHA certified, UL508A Certified, and utilize NFPA 70E standards, demonstrating our commitment to safety and quality.</p>
+        <div class="footer__badges">
+          <Image src={osha} alt="Osha Logo" height={65} widths={[202, 233]} sizes="202px" />
+          <Image src={ul508a} alt="UL 508A Logo" width={65} height={65} />
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h3 class="footer__title">Services</h3>
+        <ul class="footer__list footer__list--services">
+          {footerServices.map((s) => (
+            <li><a href={s.path}><span class="footer__icon"><Icon name={serviceIcons[s.path as keyof typeof serviceIcons]} size={20} /></span><span>{s.footer}</span></a></li>
+          ))}
+        </ul>
+        <h4 class="footer__title footer__title--small">Follow Us</h4>
+        <div class="footer__social">
+          <a href={business.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={24} /></a>
+          <a href={business.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" size={24} /></a>
+        </div>
+        <a class="footer__review" href={business.reviewUrl} target="_blank" rel="noopener">
+          <span class="footer__review-icon"><Icon name="google" size={42} /></span>
+          <span>Review Us on Google</span>
+        </a>
+      </div>
+
+      <div class="footer__col">
+        <h3 class="footer__title">Request A Quote</h3>
+        <Form id="footer-form" formName={footerForm.formName} fields={footerForm.fields} submitLabel="Submit" compact />
+      </div>
+    </div>
+  </div>
+
+  <div class="footer__bar">
+    <div class="container footer__bar-inner">
+      <div class="footer__bar-left">
+        <p>© <span data-current-year>{new Date().getFullYear()}</span> twilightautomation.com, all rights reserved.</p>
+        <a href="/privacy-policy/">Privacy Policy</a>
+        <a href="/service-areas/">Service Areas</a>
+      </div>
+      <a href="https://sprywebtech.com" target="_blank" rel="noopener">website by sprywebtech.com</a>
+    </div>
+  </div>
+  <script is:inline>
+    // The year is set at build time; this keeps it current between rebuilds.
+    document.querySelectorAll('[data-current-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+  </script>
+</footer>
+
+<style>
+  .footer { background: var(--color-black); color: var(--color-light); }
+  .footer__main { padding-block: var(--section-y); }
+  .footer__grid { display: grid; grid-template-columns: 367fr 299fr 333fr; gap: 0 var(--col-gap); }
+  .footer__col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .footer__col--about { padding-right: 20px; }
+
+  .footer__brand { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; text-decoration: none; }
+  .footer__brand :global(img) { width: 56px; height: 56px; }
+  .footer__title { margin-bottom: 20px; font-size: 28px; line-height: 1.4; color: var(--color-light); }
+  .footer__title--brand { margin: 0; }
+  .footer__title--small { font-size: 24px; line-height: 1.6; margin-bottom: 5px; }
+
+  .footer__list { display: flex; flex-direction: column; gap: 16px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .footer__list--contact { gap: 3px; }
+  .footer__list--services { margin-bottom: 10px; }
+  .footer__list li, .footer__list a { display: flex; align-items: center; gap: 8px; }
+  .footer__list span:last-child { font-size: 14px; font-weight: 500; line-height: 1.8; color: var(--color-light); }
+  .footer__list a { text-decoration: none; transition: opacity var(--transition); }
+  .footer__list a:hover { opacity: 0.8; }
+  .footer__icon { display: flex; color: var(--color-light); }
+
+  .footer__certs { font-size: 14px; font-weight: 300; line-height: 1.8; margin: 0 0 20px; }
+  .footer__badges { display: flex; align-items: center; gap: 10px; }
+  .footer__badges :global(img) { height: 65px; width: auto; }
+
+  .footer__social { display: flex; gap: 12px; margin-bottom: 20px; }
+  .footer__social a {
+    display: flex;
+    padding: 10px;
+    border-radius: 100%;
+    background: var(--color-light);
+    color: var(--color-ink);
+    transition: transform var(--transition), background-color var(--transition);
+  }
+  .footer__social a:hover { background: var(--color-primary); transform: scale(1.05); }
+  .footer__review { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .footer__review-icon { display: flex; color: var(--color-light); }
+  .footer__review span:last-child { font-size: 14px; font-weight: 500; line-height: 1.8; }
+  .footer__review:hover span:last-child { text-decoration: underline; }
+
+  .footer__col :global(.form__input) { border-radius: var(--radius-btn); }
+
+  .footer__bar { border-top: 1px solid rgba(249, 249, 249, 0.23); padding-block: 5px; }
+  .footer__bar-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+  .footer__bar-left { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+  .footer__bar p, .footer__bar a { margin: 0; font-size: 14px; font-weight: 300; line-height: 1.8; color: var(--color-light); }
+  .footer__bar a { text-decoration: underline; }
+  .footer__bar a:hover { color: var(--color-primary); }
+
+  @media (max-width: 1023px) {
+    .footer__grid { grid-template-columns: 1fr 1fr; gap: 40px var(--col-gap); }
+    .footer__col:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 767px) {
+    .footer__grid { grid-template-columns: 1fr; }
+    .footer__col--about { padding-right: 0; }
+    .footer__bar-inner { flex-direction: column; text-align: center; padding-block: 10px; gap: 5px; }
+    .footer__bar-left { justify-content: center; }
+  }
+</style>

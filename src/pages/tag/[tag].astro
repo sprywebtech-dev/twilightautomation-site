@@ -1,0 +1,29 @@
+---
+// Tag archive, at /tag/<tag>/ like the original. The h1 is the tag as written in WordPress (e.g. "plc").
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostArchive from '../../components/posts/PostArchive.astro';
+import { getPosts, tagSlug } from '../../lib/content';
+
+const descriptions: Record<string, string> = {
+  maintenance:
+    'Discover expert maintenance tips and solutions at Twilight Automation. Enhance your systems’ efficiency and reliability with our comprehensive guides and resources.',
+};
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = new Map<string, string>();
+  for (const p of posts) for (const t of p.data.tags) tags.set(tagSlug(t), t);
+  return [...tags].map(([slug, name]) => ({
+    params: { tag: slug },
+    props: { name, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === slug)) },
+  }));
+}
+const { name, posts } = Astro.props;
+const { tag } = Astro.params;
+---
+<BaseLayout
+  title={`${name} – Twilight Automation`}
+  description={descriptions[tag] ?? `Twilight Automation articles tagged “${name}”: industrial automation insights for manufacturers.`}
+>
+  <PostArchive title={name} posts={posts} crumbs={[{ name: 'Home', path: '/' }, { name }]} />
+</BaseLayout>

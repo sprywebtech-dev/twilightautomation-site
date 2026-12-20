@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import ServicePage from '../../components/sections/ServicePage.astro';
+import { servicePages } from '../../data/service-pages';
+import { serviceFaqs } from '../../data/service-faqs';
+import { faqSchema, serviceSchema } from '../../lib/schema';
+import hero from '../../assets/images/photos/plc-in-electrical-panel-rsz.webp';
+
+const page = servicePages['plc-hmi-programming'];
+const faqs = serviceFaqs['plc-hmi-programming'];
+const description = 'Enhance your industrial automation with our expert PLC and HMI programming services. Tailored solutions to optimize performance and efficiency for your operations.';
+const crumbs = [{ name: 'Home', path: '/' }, ...(page.underServices ? [{ name: 'Services', path: '/services/' }] : []), { name: page.title }];
+---
+<BaseLayout
+  title="PLC / HMI Programming – Twilight Automation"
+  description={description}
+  schema={[serviceSchema({ name: page.title, description, path: page.path }), faqSchema(faqs)]}
+>
+  <PageHeader title={page.title} subtitle={page.subtitle} image={hero} crumbs={crumbs} />
+  <ServicePage page={page} faqs={faqs} />
+</BaseLayout>

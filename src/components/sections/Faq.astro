@@ -1,0 +1,65 @@
+---
+/**
+ * FAQ list in the original home-page style: black items, light text, plus/minus icon.
+ * Native <details>, so it works without JavaScript. Answers may contain HTML.
+ * Build the FAQPage schema from the same items (faqSchema() in src/lib/schema.ts) so they always match.
+ */
+import Icon from '../ui/Icon.astro';
+import type { FaqItem } from '../../lib/schema';
+
+interface Props {
+  items: FaqItem[];
+  /** Heading level of each question (the original used h3). */
+  headingLevel?: 'h3' | 'h4';
+  class?: string;
+}
+const { items, headingLevel: H = 'h3', class: className } = Astro.props;
+---
+<div class:list={['faq', className]}>
+  {items.map((item) => (
+    <details class="faq__item">
+      <summary class="faq__question">
+        <H class="faq__title">{item.question}</H>
+        <span class="faq__icon faq__icon--plus"><Icon name="plus" size={20} /></span>
+        <span class="faq__icon faq__icon--minus"><Icon name="minus" size={20} /></span>
+      </summary>
+      <div class="faq__answer" set:html={item.answer} />
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 600px; }
+  .faq__item { background: #000; border: 1px solid var(--color-ink); border-radius: 4px; color: var(--color-light); }
+  .faq__question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__question::-webkit-details-marker { display: none; }
+  .faq__question:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .faq__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: normal;
+    color: var(--color-light);
+    text-transform: capitalize;
+  }
+  .faq__icon { display: flex; flex-shrink: 0; color: var(--color-light); }
+  .faq__icon--minus { display: none; }
+  .faq__item[open] .faq__icon--plus { display: none; }
+  .faq__item[open] .faq__icon--minus { display: flex; }
+  .faq__answer { padding: 0 16px 16px; font-size: 16px; line-height: 1.8; color: var(--color-light); }
+  .faq__answer :global(p) { margin: 0 0 1em; }
+  .faq__answer :global(p:last-child) { margin-bottom: 0; }
+  .faq__answer :global(ul) { margin: 0 0 1em; padding-left: 1.4em; }
+  .faq__answer :global(a) { color: var(--color-primary); }
+  @media (max-width: 767px) {
+    .faq__title { font-size: 18px; }
+  }
+</style>

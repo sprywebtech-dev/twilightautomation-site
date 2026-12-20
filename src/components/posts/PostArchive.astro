@@ -1,0 +1,26 @@
+---
+/** Archive page body shared by /articles/, the category page and tag pages: header + 3-column card grid. */
+import PageHeader from '../sections/PageHeader.astro';
+import PostCard from '../cards/PostCard.astro';
+import type { Post } from '../../lib/content';
+import type { Crumb } from '../../lib/schema';
+import archiveBg from '../../assets/images/photos/archives-title-background-rsz.webp';
+
+interface Props { title: string; posts: Post[]; crumbs: Crumb[] }
+const { title, posts, crumbs } = Astro.props;
+---
+<PageHeader title={title} image={archiveBg} crumbs={crumbs} />
+<section class="archive">
+  <div class="container">
+    <div class="archive__grid">
+      {posts.map((post, i) => <PostCard post={post} variant="full" eager={i < 3} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .archive { padding: var(--section-y) 0; }
+  .archive__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 1023px) { .archive__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 767px) { .archive__grid { grid-template-columns: 1fr; } }
+</style>

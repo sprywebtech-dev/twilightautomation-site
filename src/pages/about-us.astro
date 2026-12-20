@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import FeatureRow from '../components/sections/FeatureRow.astro';
+import ClientLogos from '../components/sections/ClientLogos.astro';
+import CtaSection from '../components/sections/CtaSection.astro';
+import RatingBadge from '../components/ui/RatingBadge.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getImage } from 'astro:assets';
+
+import heroBg from '../assets/images/photos/about-us-title-bg-rsz.webp';
+import electricalBoard from '../assets/images/photos/electrical-board.webp';
+import plcProgramming from '../assets/images/blog/plc-programming-services_rsz.webp';
+import cadScreen from '../assets/images/photos/cad-services-screen-with-cad-drawing-rsz.webp';
+import turnKey from '../assets/images/photos/turn-key-solutions-rz.webp';
+import troubleshooting from '../assets/images/photos/troubleshooting-and-support-rsz.webp';
+import nitrogenCell from '../assets/images/photos/nitrogen-cell.webp';
+import engineeringBg from '../assets/images/photos/electrical-engineering-background.webp';
+import controlPanel from '../assets/images/photos/electrical-control-panel.webp';
+import panelBreakers from '../assets/images/photos/electrical-panel-breakers.webp';
+import electricalPanel from '../assets/images/photos/electrical-panel.webp';
+
+const commitmentBg = (await getImage({ src: engineeringBg, width: Math.min(1920, engineeringBg.width), format: 'webp' })).src;
+
+const values = [
+  { icon: 'industry', title: 'Tailored to You', text: "We don't believe in one-size-fits-all. Every project is unique, and our engineering is meticulously customized to meet your requirements and exceed your expectations." },
+  { icon: 'lightbulb', title: 'Problem Solvers', text: 'We thrive on complexity. Our team excels at troubleshooting intricate issues and engineering innovative solutions where others see roadblocks.' },
+  { icon: 'handshake', title: 'Long-Term Partnership', text: 'Beyond project completion, we offer ongoing support to ensure your systems continue to operate flawlessly and adapt to your evolving needs.' },
+] as const;
+
+const gallery = [
+  { src: controlPanel, alt: 'Electrical Control Pannel' },
+  { src: panelBreakers, alt: 'breakers in an industrial automations electrical panel' },
+  { src: engineeringBg, alt: 'Electrical Box' },
+  { src: electricalPanel, alt: 'Electrical Panel' },
+];
+---
+<BaseLayout
+  title="About Us – Twilight Automation"
+  description="Discover Twilight Automation, where innovation meets efficiency. Learn about our mission, values, and commitment to delivering cutting-edge automation solutions."
+>
+  <PageHeader title="About Us" subtitle="Electrical Engineering Services You Can Trust" image={heroBg} crumbs={[{ name: 'Home', path: '/' }, { name: 'About Us' }]} />
+
+  <!-- What We Do -->
+  <section class="section section--light">
+    <div class="container">
+      <h2 class="about-title">What We Do</h2>
+      <FeatureRow image={electricalBoard} alt="Electrical Engineering Automation Panel" title="Electrical Engineering" center={false} button={{ label: 'Learn More: Electrical Engineering Services', href: '/services/electrical-engineering/' }}>
+        <p>At Twilight Automation, we specialize in innovative electrical engineering solutions that redefine control panel excellence. Envision a future where your systems are not just current, but pioneering—thanks to our expertly crafted, future-ready designs using state-of-the-art technology. Our skilled professionals transform infrastructure, enhancing it into robust and dependable control panels that not only meet but surpass your expectations. Elevate your business with panels that set new standards for functionality and dependability.</p>
+      </FeatureRow>
+      <FeatureRow reverse shadow image={plcProgramming} alt="Worker programming a PLC in a factory" title="PLC / HMI Programming" button={{ label: 'Learn More: PLC / HMI Servcies', href: '/services/plc-hmi-programming/' }}>
+        <p>At Twilight Automation, we specialize in PLC and HMI programming, translating the complex languages of leading brands and platforms into coherent system communications. Our expert team tailors and enhances your automation processes, creating a harmonious blend of precision and efficiency. We empower your business with an integrated system that not only understands your needs but also drives you toward your goals with unparalleled clarity and impact.</p>
+      </FeatureRow>
+      <FeatureRow shadow image={cadScreen} alt="CAD drawing on a desk inside a modern factory." title="Expert CAD Services" button={{ label: 'Learn More: CAD Services', href: '/services/cad-services/' }}>
+        <p>Stay ahead in your industry with our advanced CAD technology, designed to increase efficiency and precision. We provide custom solutions that smoothly integrate with your operational workflows, ensuring a seamless transition from concept to execution. Our client-first approach guarantees that we align with your unique project goals, providing you with unparalleled support every step of the way.</p>
+      </FeatureRow>
+      <FeatureRow reverse shadow image={turnKey} alt="Machinery in a factory" title="Turn-Key Solutions" button={{ label: 'Get Started Today', popup: true }}>
+        <p>Here at Twilight Automation, we transform your automation visions into reality with our complete turn-key solutions. Imagine a seamless journey from conception to execution, where our skilled team handles every detail—designing, engineering, installing, programming, and integrating your systems flawlessly. We take pride in reducing downtime, maximizing efficiency, and allowing you to concentrate on what truly matters—your business success!</p>
+      </FeatureRow>
+      <FeatureRow shadow image={troubleshooting} alt="Troubleshooting and support for electrical automation equipment" title="Troubleshooting & Support" button={{ label: 'Get Expert Help Now', popup: true }}>
+        <p><strong>Available 24/7</strong>, Twilight Automation offers cutting-edge electrical solutions designed specifically for our clients' unique requirements. Our goal is to provide superior service that addresses existing challenges and optimizes system performance. At Twilight Automation, we are committed to delivering thorough troubleshooting and support that not only resolves issues but improves the functionality of your systems. Our dedication to excellence allows you to concentrate on your core activities, while we manage your technical needs. With our expertise, you receive not just a solution but a reliable partner in sustaining the efficiency and dependability of your operations.</p>
+      </FeatureRow>
+      <ClientLogos headingLevel="h3" />
+    </div>
+  </section>
+
+  <!-- Seasoned Engineers -->
+  <section class="section about-tint">
+    <div class="container">
+      <h2 class="about-h2">Seasoned Engineers, Cutting-Edge Solutions</h2>
+      <div class="about-cols">
+        <div>
+          <Image src={nitrogenCell} alt="Electrical Cabinet" widths={[520, 1032]} sizes="(max-width: 1023px) 90vw, 516px" class="about-img" />
+        </div>
+        <div class="about-rich">
+          <p>Twilight Automation brings a wealth of experience across diverse industrial sectors, coupled with an insatiable curiosity for emerging technologies. Our core competencies include:</p>
+          <ul>
+            <li><p><strong>PLC Programming:</strong> Developing robust and efficient control logic to optimize your processes.</p></li>
+            <li><p><strong>HMI Development:</strong> Creating intuitive and user-friendly interfaces for seamless machine operation and monitoring.</p></li>
+            <li><p><strong>Robotics Integration:</strong> Integrating advanced robotic systems to enhance productivity, precision, and safety.</p></li>
+            <li><p><strong>Control Panel Design:</strong> Designing and building high-quality, compliant control panels tailored to your specific application.</p></li>
+            <li><p><strong>System Commissioning:</strong> Ensuring your automation systems are installed, tested, and performing to peak efficiency from day one.</p></li>
+            <li><p><strong>Troubleshooting &amp; System Optimization:</strong> Leveraging our deep experience to diagnose issues, refine existing systems, and unlock their full potential.</p></li>
+          </ul>
+          <p>We pride ourselves on not just meeting industry standards, but on setting new benchmarks for quality and performance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commitment -->
+  <section class="section section--photo commitment" style={`--bg-image: url("${commitmentBg}"); --overlay: 0.8`}>
+    <div class="container commitment__inner">
+      <h2 class="commitment__title">Our Commitment: Driving Your Success</h2>
+      <p class="commitment__text">At Twilight Automation, your success is our driving force. We are dedicated to providing automation solutions that enhance efficiency, reduce operational costs, improve safety, and give you a competitive edge. We harness our years of experience and our passion for technology to deliver results that exceed expectations and contribute directly to your bottom line.</p>
+      <h2 class="commitment__title commitment__title--sub">Your Vision, Our Engineering</h2>
+      <div class="values">
+        {values.map((v) => (
+          <div class="value">
+            <Icon name={v.icon} size={40} class="value__icon" />
+            <h3 class="value__title">{v.title}</h3>
+            <p class="value__text">{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose -->
+  <section class="section">
+    <div class="container">
+      <h2 class="about-title">Why Choose Twilight Automation?</h2>
+      <div class="about-cols why">
+        <div class="about-rich">
+          <ul>
+            <li><p><strong>Deep Expertise:</strong> A team of highly experienced and passionate automation engineers.</p></li>
+            <li><p><strong>Customer-Centric:</strong> Your needs and goals are at the forefront of everything we do.</p></li>
+            <li><p><strong>Tailored Solutions:</strong> Custom-engineered systems designed specifically for your application.</p></li>
+            <li><p><strong>Quality &amp; Reliability:</strong> Committed to the highest standards of engineering and service.</p></li>
+            <li><p><strong>Innovative Approach:</strong> Leveraging the latest technologies to solve today's and tomorrow's challenges.</p></li>
+            <li><p><strong>Proven Track Record:</strong> Successfully delivering complex automation projects across various industries.</p></li>
+            <li><strong>Full Documentation:</strong> We provide our customers with detailed documentation so they are able to maintain their equipment internally if they wish to do so.</li>
+          </ul>
+        </div>
+        <div class="why__grid">
+          {gallery.map((g) => <Image src={g.src} alt={g.alt} widths={[260, 520]} sizes="(max-width: 767px) 45vw, 258px" class="why__img" />)}
+        </div>
+      </div>
+      <ClientLogos headingLevel="h3" />
+    </div>
+  </section>
+
+  <CtaSection image={controlPanel} eyebrow="Schedule an Appointment Today!" title="Power Up With Twilight Automation">
+    <p slot="before-title" class="cta-kicker">About Twilight Automation</p>
+    <RatingBadge slot="actions" variant="plain" />
+  </CtaSection>
+</BaseLayout>
+
+<style>
+  .about-title { margin-bottom: 40px; }
+  .about-h2 { margin-bottom: 20px; }
+  .about-tint { background: rgba(234, 192, 93, 0.21); }
+  .about-cols { display: flex; gap: var(--col-gap); }
+  .about-cols > * { flex: 1 1 0; min-width: 0; }
+  .about-img { width: 100%; height: auto; }
+  .about-rich > :first-child { margin-top: 0; }
+  .about-rich ul { margin: 16px 0; padding-left: 40px; }
+  .about-rich li p { margin: 16px 0; }
+  .about-rich > p:last-child { margin-bottom: 0; }
+
+  .commitment__inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .commitment__title { font-size: 46px; line-height: 1.2; color: var(--color-light); }
+  .commitment__title--sub { margin-bottom: 30px; }
+  .commitment__text { max-width: 800px; margin: 0 0 40px; color: var(--color-light); }
+  .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--col-gap); width: 100%; margin-bottom: 40px; text-align: left; }
+  .value { display: flex; flex-direction: column; align-items: flex-start; padding: 30px; background: var(--color-white); }
+  .value :global(.value__icon) { margin-bottom: 15px; color: var(--color-ink); }
+  .value__title { margin-bottom: 10px; }
+  .value__text { margin: 0; }
+
+  .why { margin-bottom: 40px; }
+  .why__grid { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+  .why__img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+
+  .cta-kicker { margin: 0 0 15px; color: var(--color-ink); text-transform: uppercase; }
+
+  @media (max-width: 1023px) {
+    .about-cols { flex-direction: column; gap: 30px; }
+    .values { grid-template-columns: 1fr; gap: 20px; }
+    .commitment__title { font-size: 36px; }
+  }
+  @media (max-width: 767px) {
+    .commitment__title { font-size: 30px; }
+  }
+</style>

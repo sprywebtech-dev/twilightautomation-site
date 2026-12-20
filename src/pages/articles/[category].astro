@@ -1,0 +1,26 @@
+---
+// Category archive, at /articles/<category>/ like the original (WordPress category base "articles").
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostArchive from '../../components/posts/PostArchive.astro';
+import { getPosts } from '../../lib/content';
+
+const descriptions: Record<string, string> = {
+  'electrical-engineering-automation':
+    'Explore the intersection of electrical engineering and automation. Discover insights, trends, and innovations that drive efficiency and innovation in the industry.',
+};
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const cats = new Map<string, string>();
+  for (const p of posts) for (const c of p.data.categories) cats.set(c.slug, c.name);
+  return [...cats].map(([slug, name]) => ({
+    params: { category: slug },
+    props: { name, posts: posts.filter((p) => p.data.categories.some((c) => c.slug === slug)) },
+  }));
+}
+const { name, posts } = Astro.props;
+const { category } = Astro.params;
+---
+<BaseLayout title={`${name} – Twilight Automation`} description={descriptions[category] ?? `Twilight Automation articles about ${name}.`}>
+  <PostArchive title={name} posts={posts} crumbs={[{ name: 'Home', path: '/' }, { name }]} />
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import Form from '../components/ui/Form.astro';
+import Icon from '../components/ui/Icon.astro';
+import { contactForm } from '../data/forms';
+import { business } from '../data/site';
+import heroBg from '../assets/images/photos/electrical-engineering-background.webp';
+
+// City-level map (service-area business: no street address is published).
+const mapSrc = 'https://maps.google.com/maps?q=Clinton%2C%20IA&t=m&z=11&output=embed&iwloc=near';
+---
+<BaseLayout
+  title="Contact Us – Twilight Automation"
+  description="Get in touch with Twilight Automation for expert solutions in automation and technology. We’re here to assist you with your inquiries and projects. Contact us today!"
+>
+  <PageHeader title="Contact Us" image={heroBg} crumbs={[{ name: 'Home', path: '/' }, { name: 'Contact Us' }]} />
+
+  <section class="section">
+    <div class="container">
+      <h2 class="contact__title">Call or Click Today.</h2>
+      <div class="contact__cols">
+        <div class="contact__info">
+          <a class="contact__phone" href={business.telephoneHref}><Icon name="phone-call" size={28} />{business.telephoneDisplay}</a>
+          <ul class="contact__list">
+            <li><Icon name="clock" size={20} />24/7</li>
+            <li><Icon name="envelope" size={20} /><a href={`mailto:${business.email}`}>Info@twilightautomation.com</a></li>
+          </ul>
+          <iframe class="contact__map" src={mapSrc} title="Map of Clinton, Iowa" width="450" height="400" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <div class="contact__form">
+          <p class="contact__form-title">Drop Us A Line!</p>
+          <Form id="contact-form" formName={contactForm.formName} fields={contactForm.fields} submitLabel="Send" submitClass="btn--ink contact__submit" submitBlock compact />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact__title { margin-bottom: 40px; font-size: 46px; line-height: 1.2; }
+  .contact__cols { display: flex; gap: var(--col-gap); }
+  .contact__cols > * { flex: 1 1 0; min-width: 0; }
+  .contact__info { display: flex; flex-direction: column; align-items: flex-start; }
+  .contact__phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.8;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .contact__list { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; padding: 0; list-style: none; }
+  .contact__list li { display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.8; letter-spacing: 0.5px; }
+  .contact__list a { color: inherit; text-decoration: none; }
+  .contact__list a:hover, .contact__phone:hover { text-decoration: underline; }
+  .contact__map { width: 450px; max-width: 100%; height: 400px; border: 0; }
+  .contact__form { padding: 30px; background: var(--color-primary); }
+  .contact__form-title { margin: 0 0 10px; font-size: 28px; font-weight: 500; line-height: 1.8; color: var(--color-heading); }
+  .contact__form :global(.contact__submit) { color: var(--color-primary); padding: 18px 30px; }
+
+  @media (max-width: 1023px) {
+    .contact__cols { flex-direction: column; gap: 40px; }
+    .contact__title { font-size: 36px; }
+  }
+  @media (max-width: 767px) {
+    .contact__title { font-size: 30px; }
+    .contact__list li { font-size: 17px; }
+  }
+</style>

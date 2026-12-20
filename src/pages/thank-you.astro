@@ -1,0 +1,26 @@
+---
+/**
+ * /thank-you/: shown after a form is submitted without JavaScript (the form Worker redirects here).
+ * Also usable as a conversion URL in Google Analytics. Kept out of search and the sitemap. New page.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { business } from '../data/site';
+---
+<BaseLayout title="Thank You – Twilight Automation" robots="noindex, follow">
+  <section class="section">
+    <div class="container thanks">
+      <h1>Thank You!</h1>
+      <p>Your message has been received. We'll get back to you shortly.</p>
+      <p>Need us sooner? Call <a href={business.telephoneHref}>{business.telephoneDisplay}</a> (24/7) or email <a href={`mailto:${business.email}`}>{business.email}</a>.</p>
+      <a class="btn btn--primary" href="/">Back to Home</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .thanks { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .thanks h1 { margin-bottom: 12px; }
+  .thanks p { margin: 0; }
+  .thanks a:not(.btn) { color: var(--color-ink); font-weight: 600; }
+  .thanks .btn { margin-top: 16px; }
+</style>

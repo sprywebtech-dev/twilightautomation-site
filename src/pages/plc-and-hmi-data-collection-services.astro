@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/sections/PageHeader.astro';
+import ServicePage from '../components/sections/ServicePage.astro';
+import { servicePages } from '../data/service-pages';
+import { serviceFaqs } from '../data/service-faqs';
+import { faqSchema, serviceSchema } from '../lib/schema';
+import hero from '../assets/images/photos/data-collection-bg-opz.webp';
+
+const page = servicePages['plc-and-hmi-data-collection-services'];
+const faqs = serviceFaqs['plc-and-hmi-data-collection-services'];
+const description = 'PLC and HMI data collection services: turn your equipment data into actionable insights that reduce waste, cut downtime and improve decisions.';
+const crumbs = [{ name: 'Home', path: '/' }, ...(page.underServices ? [{ name: 'Services', path: '/services/' }] : []), { name: page.title }];
+---
+<BaseLayout
+  title="PLC and HMI Data Collection Services – Twilight Automation"
+  description={description}
+  schema={[serviceSchema({ name: page.title, description, path: page.path }), faqSchema(faqs)]}
+>
+  <PageHeader title={page.title} subtitle={page.subtitle} image={hero} crumbs={crumbs} />
+  <ServicePage page={page} faqs={faqs} />
+</BaseLayout>
