@@ -23,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "twilightautomation-leads",
-      "database_id": "{{D1_DATABASE_ID}}",
+      "database_id": "b00bf2bb-69d8-4dfd-9645-7d39f0779123",
       "migrations_dir": "migrations"
     }
   ],
