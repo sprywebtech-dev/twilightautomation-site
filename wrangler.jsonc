@@ -16,9 +16,12 @@
   "vars": {
     "FROM_EMAIL": "noreply@twilightautomation.com",
     "FROM_NAME": "Twilight Automation Website",
-    "SUBJECT": "New Lead - Twilight Automation"
+    "SUBJECT": "New Lead - Twilight Automation",
+    // Cloudflare Turnstile: the widget's hostnames. Set = forms require a valid token, and it fails closed
+    // (a missing/empty TURNSTILE_SECRET rejects every lead). Forms on workers.dev no longer work.
+    "TURNSTILE_HOSTNAMES": "twilightautomation.com,www.twilightautomation.com"
   },
-  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS
+  // Secrets (set with `npx wrangler secret put NAME`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
   "d1_databases": [
     {
       "binding": "DB",

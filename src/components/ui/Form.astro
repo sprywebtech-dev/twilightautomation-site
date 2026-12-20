@@ -4,8 +4,15 @@
  * (emails the lead through Brevo and saves it to D1). src/scripts/site.ts sends it in the background;
  * without JavaScript it posts normally and the Worker redirects to `redirect` or /thank-you/.
  * `compact` hides labels visually (placeholders show instead); labels stay for screen readers.
+ * Cloudflare Turnstile: when TURNSTILE_SITEKEY (src/data/site.ts) is set, each form gets an invisible
+ * widget slot (action "contact"); src/scripts/forms.ts renders it and the Worker verifies the token.
+ * Leave it empty until go-live (see reference/cloudflare-deploy.md in the wp-to-astro skill).
  */
 import Icon, { type IconName } from './Icon.astro';
+import { TURNSTILE_SITEKEY } from '../../data/site';
+
+/** PUBLIC_TURNSTILE_SITEKEY overrides it for local tests with Cloudflare's test keys. */
+const turnstileSitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined) || TURNSTILE_SITEKEY;
 
 export type Field = {
   name: string;
@@ -97,6 +104,8 @@ const fid = (f: Field) => `${id}-${f.name}`;
   <input type="hidden" name="started_at" value="" data-started-at />
   {redirect && <input type="hidden" name="redirect_to" value={redirect} />}
   <input class="form__hp" type="text" name="swt_hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  {turnstileSitekey && <div class="form__turnstile" data-turnstile data-sitekey={turnstileSitekey} data-action="contact" />}
+  {turnstileSitekey && <noscript><p class="form__note">Please turn on JavaScript to send this form.</p></noscript>}
   <div class="form__actions">
     <button type="submit" class:list={['btn', submitClass, { 'btn--block': submitBlock }]}>
       {submitLabel}
@@ -104,3 +113,7 @@ const fid = (f: Field) => `${id}-${f.name}`;
     </button>
   </div>
 </form>
+
+<style>
+  .form__turnstile:empty { display: none; }
+</style>

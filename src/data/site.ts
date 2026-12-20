@@ -39,6 +39,9 @@ export const sameAs = [business.facebook, business.youtube, business.googleMapsU
 /** lightGallery commercial licence key (needed for a closed-source client site). Empty = GPL notice. */
 export const LIGHTGALLERY_LICENSE_KEY = '';
 
+/** Cloudflare Turnstile site key (public). Forms get the invisible spam check when set; see worker/index.js. */
+export const TURNSTILE_SITEKEY = '0x4AAAAAAG42nFiAtt1QacIn';
+
 export type Service = { name: string; menuName: string; path: string; footer?: string };
 
 /** Services, in menu order. `footer` = label in the footer list (only the four the original listed). */
